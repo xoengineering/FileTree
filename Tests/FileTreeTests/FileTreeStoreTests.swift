@@ -96,4 +96,106 @@ struct FileTreeStoreTests {
     // Depth 3: not loaded (utils/helpers.swift not yet enumerated)
     #expect(utils?.children?.isEmpty == true)
   }
+
+  @Test func selectionStartsNil() {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+
+    #expect(store.selectedNode == nil)
+  }
+
+  @Test func selectsNode() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let readme = store.rootNode.children?.first { $0.name == "README.md" }
+    store.select(readme!)
+
+    #expect(store.selectedNode === readme)
+  }
+
+  @Test func deselectsClearsSelection() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let readme = store.rootNode.children?.first { $0.name == "README.md" }
+    store.select(readme!)
+    store.deselect()
+
+    #expect(store.selectedNode == nil)
+  }
+
+  @Test func deletesFile() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    let file = tempDir.appending(path: "deleteme.txt")
+    try "hello".write(to: file, atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.count == 1)
+
+    let node = store.rootNode.children!.first!
+    try await store.deleteNode(node)
+
+    #expect(!FileManager.default.fileExists(atPath: file.path()))
+    #expect(store.rootNode.children?.isEmpty == true)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func renamesFile() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    let file = tempDir.appending(path: "old.txt")
+    try "hello".write(to: file, atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    let node = store.rootNode.children!.first!
+    try await store.renameNode(node, to: "new.txt")
+
+    let renamedPath = tempDir.appending(path: "new.txt").path()
+    #expect(FileManager.default.fileExists(atPath: renamedPath))
+    #expect(node.name == "new.txt")
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func createsNewFile() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.isEmpty == true)
+
+    try await store.createFile(in: store.rootNode, name: "new.swift")
+
+    let filePath = tempDir.appending(path: "new.swift").path()
+    #expect(FileManager.default.fileExists(atPath: filePath))
+    #expect(store.rootNode.children?.count == 1)
+    #expect(store.rootNode.children?.first?.name == "new.swift")
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func createsNewFolder() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    try await store.createFolder(in: store.rootNode, name: "NewFolder")
+
+    let folderPath = tempDir.appending(path: "NewFolder").path()
+    var isDir: ObjCBool = false
+    #expect(FileManager.default.fileExists(atPath: folderPath, isDirectory: &isDir))
+    #expect(isDir.boolValue)
+    #expect(store.rootNode.children?.count == 1)
+    #expect(store.rootNode.children?.first?.isFolder == true)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
 }

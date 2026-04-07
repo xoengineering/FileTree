@@ -15,4 +15,20 @@ actor FileSystemActor {
       return (url: itemURL, isFolder: isFolder)
     }
   }
+
+  func deleteItem(at url: URL) throws {
+    try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+  }
+
+  func moveItem(from source: URL, to destination: URL) throws {
+    try FileManager.default.moveItem(at: source, to: destination)
+  }
+
+  func createFile(at url: URL) throws {
+    FileManager.default.createFile(atPath: url.path(), contents: nil)
+  }
+
+  func createDirectory(at url: URL) throws {
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+  }
 }

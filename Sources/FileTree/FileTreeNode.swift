@@ -4,10 +4,10 @@ import UniformTypeIdentifiers
 
 @MainActor
 @Observable
-public final class FileTreeNode: Identifiable, Sendable {
-  public let id: URL
-  public let url: URL
-  public let name: String
+public final class FileTreeNode: @MainActor Identifiable, Sendable {
+  public private(set) var id: URL
+  public private(set) var url: URL
+  public private(set) var name: String
   public let isFolder: Bool
   public var isExpanded: Bool = false
   public var children: [FileTreeNode]?
@@ -36,5 +36,11 @@ public final class FileTreeNode: Identifiable, Sendable {
     self.name = url.lastPathComponent
     self.isFolder = isFolder
     self.children = isFolder ? [] : nil
+  }
+
+  func updateAfterRename(url: URL, name: String) {
+    self.id = url
+    self.url = url
+    self.name = name
   }
 }
