@@ -39,4 +39,28 @@ struct FileTreeNodeTests {
 
     #expect(node.isExpanded == false)
   }
+
+  @Test func folderHasFolderIcon() {
+    let node = FileTreeNode(url: URL(filePath: "/tmp/src", directoryHint: .isDirectory), isFolder: true)
+
+    #expect(node.systemImage == "folder")
+  }
+
+  @Test func swiftFileHasSwiftIcon() {
+    let node = FileTreeNode(url: URL(filePath: "/tmp/test.swift"))
+
+    #expect(node.systemImage == "swift")
+  }
+
+  @Test func markdownFileHasDocIcon() {
+    let node = FileTreeNode(url: URL(filePath: "/tmp/README.md"))
+
+    #expect(node.systemImage == "doc.text")
+  }
+
+  @Test func unknownFileHasGenericDocIcon() {
+    let node = FileTreeNode(url: URL(filePath: "/tmp/mystery"))
+
+    #expect(node.systemImage == "doc")
+  }
 }
