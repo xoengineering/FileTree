@@ -13,6 +13,9 @@ public final class FileTreeStore {
   public var openFiles: Set<URL> = []
   public var focusedFile: URL?
   public var modifiedFiles: Set<URL> = []
+  public var sourceControlStatuses: [URL: SourceControlStatus] = [:]
+  public var sourceControlMode: SourceControlMode = .disabled
+  private var sourceControlProvider: (any SourceControlProvider)?
   private let fileSystemActor = FileSystemActor()
   private var watchers: [URL: FileSystemWatcher] = [:]
   private var expansionSnapshot: Set<URL>?
@@ -87,6 +90,35 @@ public final class FileTreeStore {
 
   public func isModified(_ node: FileTreeNode) -> Bool {
     modifiedFiles.contains(node.url)
+  }
+
+  // MARK: - Source control
+
+  public func sourceControlStatus(for node: FileTreeNode) -> SourceControlStatus? {
+    guard sourceControlMode != .disabled else { return nil }
+    return FolderRollup.rollup(for: node, statuses: sourceControlStatuses)
+  }
+
+  public func configureSourceControl(_ mode: SourceControlMode) {
+    sourceControlMode = mode
+    switch mode {
+    case .auto:
+      sourceControlProvider = SourceControlDetection.detect(from: rootNode.url)
+    case .git:
+      sourceControlProvider = GitSourceControlProvider()
+    case .disabled:
+      sourceControlProvider = nil
+      sourceControlStatuses = [:]
+    }
+  }
+
+  public func refreshSourceControl() async {
+    guard let provider = sourceControlProvider else { return }
+    do {
+      sourceControlStatuses = try await provider.status(for: rootNode.url)
+    } catch {
+      sourceControlStatuses = [:]
+    }
   }
 
   // MARK: - Filtering
