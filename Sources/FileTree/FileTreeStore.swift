@@ -32,7 +32,7 @@ public final class FileTreeStore {
       let children =
         entries
         .filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
-        .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder) }
+        .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder, isSymlink: $0.isSymlink) }
         .sorted { a, b in
           if a.isFolder != b.isFolder { return a.isFolder }
           return a.name.localizedStandardCompare(b.name) == .orderedAscending

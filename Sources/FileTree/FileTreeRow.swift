@@ -27,5 +27,16 @@ struct FileTreeRow: View {
           .frame(width: 5, height: 5)
       }
     }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(accessibilityLabel)
+  }
+
+  private var accessibilityLabel: String {
+    var parts = [node.isFolder ? "Folder" : "File", node.name]
+    if isModified { parts.append("modified") }
+    if isFocused { parts.append("focused") }
+    if isOpen { parts.append("open") }
+    if node.isSymlink { parts.append("symbolic link") }
+    return parts.joined(separator: ", ")
   }
 }

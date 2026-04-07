@@ -9,10 +9,12 @@ public final class FileTreeNode: @MainActor Identifiable, Sendable {
   public private(set) var url: URL
   public private(set) var name: String
   public let isFolder: Bool
+  public let isSymlink: Bool
   public var isExpanded: Bool = false
   public var children: [FileTreeNode]?
 
   public var systemImage: String {
+    if isSymlink { return isFolder ? "folder.badge.plus" : "link" }
     if isFolder { return "folder" }
 
     let ext = url.pathExtension
@@ -30,11 +32,12 @@ public final class FileTreeNode: @MainActor Identifiable, Sendable {
     return "doc"
   }
 
-  public init(url: URL, isFolder: Bool = false) {
+  public init(url: URL, isFolder: Bool = false, isSymlink: Bool = false) {
     self.id = url
     self.url = url
     self.name = url.lastPathComponent
     self.isFolder = isFolder
+    self.isSymlink = isSymlink
     self.children = isFolder ? [] : nil
   }
 

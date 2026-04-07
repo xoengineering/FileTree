@@ -1,18 +1,25 @@
 import Foundation
 
 actor FileSystemActor {
-  func contentsOfDirectory(at url: URL) throws -> [(url: URL, isFolder: Bool)] {
+  struct DirectoryEntry: Sendable {
+    let url: URL
+    let isFolder: Bool
+    let isSymlink: Bool
+  }
+
+  func contentsOfDirectory(at url: URL) throws -> [DirectoryEntry] {
     let fileManager = FileManager.default
     let contents = try fileManager.contentsOfDirectory(
       at: url,
-      includingPropertiesForKeys: [.isDirectoryKey],
+      includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
       options: []
     )
 
     return try contents.map { itemURL in
-      let resourceValues = try itemURL.resourceValues(forKeys: [.isDirectoryKey])
+      let resourceValues = try itemURL.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
       let isFolder = resourceValues.isDirectory ?? false
-      return (url: itemURL, isFolder: isFolder)
+      let isSymlink = resourceValues.isSymbolicLink ?? false
+      return DirectoryEntry(url: itemURL, isFolder: isFolder, isSymlink: isSymlink)
     }
   }
 
