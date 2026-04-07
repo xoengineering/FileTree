@@ -97,6 +97,15 @@ public final class FileTreeStore {
     insertNodeSorted(newNode, into: parent)
   }
 
+  public func moveNode(_ node: FileTreeNode, into destination: FileTreeNode) async throws {
+    guard DropValidation.canDrop(node.url, onto: destination) else { return }
+    let newURL = destination.url.appending(path: node.name)
+    try await fileSystemActor.moveItem(from: node.url, to: newURL)
+    removeNodeFromParent(node)
+    node.updateAfterRename(url: newURL, name: node.name)
+    insertNodeSorted(node, into: destination)
+  }
+
   // MARK: - Watching
 
   public func startWatching(_ node: FileTreeNode) {
