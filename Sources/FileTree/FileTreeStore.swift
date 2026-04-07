@@ -7,6 +7,7 @@ public final class FileTreeStore {
   public let rootNode: FileTreeNode
   public var selectedNode: FileTreeNode?
   private let fileSystemActor = FileSystemActor()
+  private var watchers: [URL: FileSystemWatcher] = [:]
 
   public init(root url: URL) {
     self.rootNode = FileTreeNode(url: url, isFolder: true)
@@ -34,10 +35,25 @@ public final class FileTreeStore {
   public func loadTree(from node: FileTreeNode, depth: Int) async {
     guard depth > 0 else { return }
     await loadChildren(of: node)
+    startWatching(node)
 
     guard let children = node.children else { return }
     for child in children where child.isFolder {
       await loadTree(from: child, depth: depth - 1)
+    }
+  }
+
+  public func toggleExpansion(of node: FileTreeNode) async {
+    guard node.isFolder else { return }
+    node.isExpanded.toggle()
+
+    if node.isExpanded {
+      if node.children?.isEmpty == true {
+        await loadChildren(of: node)
+      }
+      startWatching(node)
+    } else {
+      stopWatching(node)
     }
   }
 
@@ -79,6 +95,53 @@ public final class FileTreeStore {
     try await fileSystemActor.createDirectory(at: folderURL)
     let newNode = FileTreeNode(url: folderURL, isFolder: true)
     insertNodeSorted(newNode, into: parent)
+  }
+
+  // MARK: - Watching
+
+  public func startWatching(_ node: FileTreeNode) {
+    guard node.isFolder else { return }
+    guard watchers[node.url] == nil else { return }
+
+    let url = node.url
+    let watcher = FileSystemWatcher(url: url) { [weak self] in
+      Task { @MainActor [weak self] in
+        guard let self else { return }
+        await self.refreshNode(at: url)
+      }
+    }
+    watchers[url] = watcher
+    watcher.start()
+  }
+
+  public func stopWatching(_ node: FileTreeNode) {
+    guard let watcher = watchers.removeValue(forKey: node.url) else { return }
+    watcher.stop()
+  }
+
+  func stopAllWatchers() {
+    for watcher in watchers.values { watcher.stop() }
+    watchers.removeAll()
+  }
+
+  private func refreshNode(at url: URL) async {
+    guard let node = findNode(at: url, in: rootNode) else { return }
+    await loadChildren(of: node)
+    // Re-watch children that are expanded
+    if let children = node.children {
+      for child in children where child.isFolder && child.isExpanded {
+        startWatching(child)
+      }
+    }
+  }
+
+  private func findNode(at url: URL, in node: FileTreeNode) -> FileTreeNode? {
+    if node.url == url { return node }
+    guard let children = node.children else { return nil }
+    for child in children {
+      if let found = findNode(at: url, in: child) { return found }
+    }
+    return nil
   }
 
   // MARK: - Private

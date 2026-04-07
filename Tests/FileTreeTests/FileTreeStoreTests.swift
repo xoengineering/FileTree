@@ -198,4 +198,43 @@ struct FileTreeStoreTests {
 
     try? FileManager.default.removeItem(at: tempDir)
   }
+
+  @Test func detectsExternalFileCreation() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadTree(from: store.rootNode, depth: 1)
+    #expect(store.rootNode.children?.isEmpty == true)
+
+    // Create a file externally (not through the store)
+    let file = tempDir.appending(path: "external.txt")
+    try "hello".write(to: file, atomically: true, encoding: .utf8)
+
+    // Wait for watcher debounce + refresh
+    try await Task.sleep(for: .milliseconds(300))
+
+    #expect(store.rootNode.children?.count == 1)
+    #expect(store.rootNode.children?.first?.name == "external.txt")
+
+    store.stopAllWatchers()
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func togglesExpansion() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let src = store.rootNode.children?.first { $0.name == "src" }!
+    #expect(src?.isExpanded == false)
+
+    await store.toggleExpansion(of: src!)
+    #expect(src?.isExpanded == true)
+    #expect(src?.children?.isEmpty == false)
+
+    await store.toggleExpansion(of: src!)
+    #expect(src?.isExpanded == false)
+
+    store.stopAllWatchers()
+  }
 }
