@@ -6,8 +6,13 @@ import Observation
 public final class FileTreeStore {
   public let rootNode: FileTreeNode
   public var selectedNode: FileTreeNode?
+  public var interactionMode: InteractionMode = .normal
+  public var filterQuery: String = ""
+  public var filterHeuristic: FilterHeuristic = .fuzzy
+  public var filterTarget: FilterTarget = .both
   private let fileSystemActor = FileSystemActor()
   private var watchers: [URL: FileSystemWatcher] = [:]
+  private var expansionSnapshot: Set<URL>?
 
   public init(root url: URL) {
     self.rootNode = FileTreeNode(url: url, isFolder: true)
@@ -65,6 +70,97 @@ public final class FileTreeStore {
 
   public func deselect() {
     selectedNode = nil
+  }
+
+  // MARK: - Filtering
+
+  public var filteredNodes: [FileTreeNode] {
+    guard !filterQuery.isEmpty else { return [] }
+    var results: [FileTreeNode] = []
+    collectMatchingNodes(from: rootNode, into: &results)
+    return results
+  }
+
+  public func enterFilterMode() {
+    interactionMode = .filter
+    expansionSnapshot = captureExpansionState(from: rootNode)
+  }
+
+  public func exitFilterMode(openingFile: FileTreeNode? = nil) {
+    if let snapshot = expansionSnapshot {
+      restoreExpansionState(snapshot, on: rootNode)
+    }
+    if let file = openingFile {
+      expandAncestors(of: file)
+    }
+    filterQuery = ""
+    expansionSnapshot = nil
+    interactionMode = .normal
+  }
+
+  private func collectMatchingNodes(from node: FileTreeNode, into results: inout [FileTreeNode]) {
+    if let children = node.children {
+      for child in children {
+        let shouldMatch: Bool
+        switch filterTarget {
+        case .both:
+          shouldMatch = true
+        case .fileNames:
+          shouldMatch = !child.isFolder
+        case .folderNames:
+          shouldMatch = child.isFolder
+        }
+
+        if shouldMatch && FilterMatch.matches(child.name, query: filterQuery, heuristic: filterHeuristic) {
+          results.append(child)
+        }
+
+        if child.isFolder {
+          collectMatchingNodes(from: child, into: &results)
+        }
+      }
+    }
+  }
+
+  private func captureExpansionState(from node: FileTreeNode) -> Set<URL> {
+    var expanded = Set<URL>()
+    if node.isFolder && node.isExpanded {
+      expanded.insert(node.url)
+    }
+    if let children = node.children {
+      for child in children where child.isFolder {
+        expanded.formUnion(captureExpansionState(from: child))
+      }
+    }
+    return expanded
+  }
+
+  private func restoreExpansionState(_ state: Set<URL>, on node: FileTreeNode) {
+    if node.isFolder {
+      node.isExpanded = state.contains(node.url)
+    }
+    if let children = node.children {
+      for child in children where child.isFolder {
+        restoreExpansionState(state, on: child)
+      }
+    }
+  }
+
+  private func expandAncestors(of target: FileTreeNode) {
+    let ancestors = findAncestors(of: target, from: rootNode)
+    for ancestor in ancestors {
+      ancestor.isExpanded = true
+    }
+  }
+
+  private func findAncestors(of target: FileTreeNode, from node: FileTreeNode) -> [FileTreeNode] {
+    guard let children = node.children else { return [] }
+    for child in children {
+      if child === target { return [node] }
+      let deeper = findAncestors(of: target, from: child)
+      if !deeper.isEmpty { return [node] + deeper }
+    }
+    return []
   }
 
   // MARK: - Mutations
