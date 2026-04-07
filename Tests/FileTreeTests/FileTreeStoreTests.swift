@@ -79,4 +79,21 @@ struct FileTreeStoreTests {
     #expect(!names.contains(".build"))
     #expect(!names.contains(".swiftpm"))
   }
+
+  @Test func loadsTreeToSpecifiedDepth() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadTree(from: store.rootNode, depth: 2)
+
+    // Depth 1: root children loaded
+    let src = store.rootNode.children?.first { $0.name == "src" }
+    #expect(src != nil)
+
+    // Depth 2: src's children loaded
+    let utils = src?.children?.first { $0.name == "utils" }
+    #expect(utils != nil)
+    #expect(utils?.isFolder == true)
+
+    // Depth 3: not loaded (utils/helpers.swift not yet enumerated)
+    #expect(utils?.children?.isEmpty == true)
+  }
 }

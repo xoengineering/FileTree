@@ -2,13 +2,18 @@ import SwiftUI
 
 /// A convention-over-configuration file tree sidebar for macOS apps.
 public struct FileTree: View {
-  private let root: URL
+  @State private var store: FileTreeStore
 
   public init(root: URL) {
-    self.root = root
+    self._store = State(initialValue: FileTreeStore(root: root))
   }
 
   public var body: some View {
-    Text("FileTree: \(root.lastPathComponent)")
+    List(store.rootNode.children ?? [], children: \.children) { node in
+      FileTreeRow(node: node)
+    }
+    .task {
+      await store.loadTree(from: store.rootNode, depth: 2)
+    }
   }
 }

@@ -29,4 +29,14 @@ public final class FileTreeStore {
       node.children = []
     }
   }
+
+  public func loadTree(from node: FileTreeNode, depth: Int) async {
+    guard depth > 0 else { return }
+    await loadChildren(of: node)
+
+    guard let children = node.children else { return }
+    for child in children where child.isFolder {
+      await loadTree(from: child, depth: depth - 1)
+    }
+  }
 }
