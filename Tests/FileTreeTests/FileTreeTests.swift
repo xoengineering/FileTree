@@ -4,8 +4,8 @@ import Testing
 
 @Suite
 struct FileTreeTests {
-    @Test func packageImports() {
-        // Placeholder — verifies the package compiles and imports correctly.
-        #expect(true)
-    }
+  @Test func packageImports() {
+    // Placeholder — verifies the package compiles and imports correctly.
+    #expect(true)
+  }
 }
