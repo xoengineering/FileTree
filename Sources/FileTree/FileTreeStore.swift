@@ -10,6 +10,9 @@ public final class FileTreeStore {
   public var filterQuery: String = ""
   public var filterHeuristic: FilterHeuristic = .fuzzy
   public var filterTarget: FilterTarget = .both
+  public var openFiles: Set<URL> = []
+  public var focusedFile: URL?
+  public var modifiedFiles: Set<URL> = []
   private let fileSystemActor = FileSystemActor()
   private var watchers: [URL: FileSystemWatcher] = [:]
   private var expansionSnapshot: Set<URL>?
@@ -70,6 +73,20 @@ public final class FileTreeStore {
 
   public func deselect() {
     selectedNode = nil
+  }
+
+  // MARK: - File state
+
+  public func isOpen(_ node: FileTreeNode) -> Bool {
+    openFiles.contains(node.url)
+  }
+
+  public func isFocused(_ node: FileTreeNode) -> Bool {
+    focusedFile == node.url
+  }
+
+  public func isModified(_ node: FileTreeNode) -> Bool {
+    modifiedFiles.contains(node.url)
   }
 
   // MARK: - Filtering

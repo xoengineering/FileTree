@@ -3,9 +3,29 @@ import SwiftUI
 struct FileTreeRow: View {
   let node: FileTreeNode
   var isSelected: Bool = false
+  var isFocused: Bool = false
+  var isOpen: Bool = false
+  var isModified: Bool = false
 
   var body: some View {
-    Label(node.name, systemImage: node.systemImage)
-      .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+    HStack(spacing: 4) {
+      Label(node.name, systemImage: node.systemImage)
+        .fontWeight(isFocused ? .bold : .regular)
+        .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+
+      if isModified {
+        Circle()
+          .fill(.secondary)
+          .frame(width: 6, height: 6)
+      }
+
+      Spacer()
+
+      if isOpen && !isFocused {
+        Circle()
+          .fill(.tertiary)
+          .frame(width: 5, height: 5)
+      }
+    }
   }
 }
