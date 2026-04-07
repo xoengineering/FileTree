@@ -1,0 +1,25 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+public final class FileTreeStore {
+  public let rootNode: FileTreeNode
+  private let fileSystemActor = FileSystemActor()
+
+  public init(root url: URL) {
+    self.rootNode = FileTreeNode(url: url, isFolder: true)
+  }
+
+  public func loadChildren(of node: FileTreeNode) async {
+    guard node.isFolder else { return }
+
+    do {
+      let entries = try await fileSystemActor.contentsOfDirectory(at: node.url)
+      let children = entries.map { FileTreeNode(url: $0.url, isFolder: $0.isFolder) }
+      node.children = children
+    } catch {
+      node.children = []
+    }
+  }
+}

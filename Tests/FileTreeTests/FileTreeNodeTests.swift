@@ -4,6 +4,7 @@ import Testing
 @testable import FileTree
 
 @Suite
+@MainActor
 struct FileTreeNodeTests {
   @Test func initializesFromFileURL() {
     let url = URL(filePath: "/tmp/test.swift")

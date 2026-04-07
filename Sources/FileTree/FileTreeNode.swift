@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
-public final class FileTreeNode: Identifiable {
+public final class FileTreeNode: Identifiable, Sendable {
   public let id: URL
   public let url: URL
   public let name: String
