@@ -68,4 +68,15 @@ struct FileTreeStoreTests {
     // Files are alphabetical among themselves
     #expect(files == files.sorted())
   }
+
+  @Test func hidesDefaultIgnorePatterns() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let names = store.rootNode.children?.map(\.name) ?? []
+    #expect(!names.contains(".git"))
+    #expect(!names.contains(".DS_Store"))
+    #expect(!names.contains(".build"))
+    #expect(!names.contains(".swiftpm"))
+  }
 }
