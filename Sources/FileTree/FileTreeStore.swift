@@ -16,7 +16,13 @@ public final class FileTreeStore {
 
     do {
       let entries = try await fileSystemActor.contentsOfDirectory(at: node.url)
-      let children = entries.map { FileTreeNode(url: $0.url, isFolder: $0.isFolder) }
+      let children =
+        entries
+        .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder) }
+        .sorted { a, b in
+          if a.isFolder != b.isFolder { return a.isFolder }
+          return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
       node.children = children
     } catch {
       node.children = []

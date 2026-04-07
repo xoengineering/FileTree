@@ -46,4 +46,26 @@ struct FileTreeStoreTests {
     #expect(srcChildNames.contains("main.swift"))
     #expect(srcChildNames.contains("utils"))
   }
+
+  @Test func sortsFoldersFirstThenAlphabetical() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let names = store.rootNode.children?.map(\.name) ?? []
+
+    // Folders should come before files
+    let folders = store.rootNode.children?.filter(\.isFolder).map(\.name) ?? []
+    let files = store.rootNode.children?.filter { !$0.isFolder }.map(\.name) ?? []
+
+    // All folders appear before all files
+    let lastFolderIndex = names.lastIndex(where: { folders.contains($0) }) ?? -1
+    let firstFileIndex = names.firstIndex(where: { files.contains($0) }) ?? names.count
+    #expect(lastFolderIndex < firstFileIndex)
+
+    // Folders are alphabetical among themselves
+    #expect(folders == folders.sorted())
+
+    // Files are alphabetical among themselves
+    #expect(files == files.sorted())
+  }
 }
