@@ -13,9 +13,16 @@ let package = Package(
       targets: ["FileTree"]
     )
   ],
+  dependencies: [
+    // SwiftGitX: Swift wrapper for libgit2 — reads .git directly, no Process needed.
+    // Cross-platform (macOS + iPadOS). Pinned to 0.4.0.
+    // https://github.com/ibrahimcetin/SwiftGitX
+    .package(url: "https://github.com/ibrahimcetin/SwiftGitX.git", exact: "0.4.0"),
+  ],
   targets: [
     .target(
-      name: "FileTree"
+      name: "FileTree",
+      dependencies: ["SwiftGitX"]
     ),
     .testTarget(
       name: "FileTreeTests",

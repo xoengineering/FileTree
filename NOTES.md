@@ -16,7 +16,7 @@
 
 - **Environment-based configuration**: All config flows through `EnvironmentValues.fileTreeConfiguration`. This means modifiers work on any parent view, not just directly on `FileTree`.
 
-- **Git status via `Process`**: Shells out to `/usr/bin/git` with `--porcelain=v1`. This is the standard approach. Runs on the `FileSystemActor` to avoid blocking.
+- **Git status via SwiftGitX (libgit2)**: Uses [SwiftGitX](https://github.com/ibrahimcetin/SwiftGitX) v0.4.0 to read `.git` directly — no `Process` or shell needed. Cross-platform (macOS + iPadOS). Pinned to exact version; watch for new releases.
 
 - **`SourceControlStyle` uses builder pattern**: `.badges()`, `.badgeColors()`, `.labelColors()` each return a new `SourceControlStyle`. This matches the README's scoped `Style()` builder design.
 

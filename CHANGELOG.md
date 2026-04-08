@@ -40,7 +40,7 @@
 - Visual treatment: bold for focused, dot for modified, subtle dot for open-but-not-focused.
 
 ### Phase 7 — Source control status
-- `SourceControlProvider` protocol with `GitSourceControlProvider` implementation.
+- `SourceControlProvider` protocol with `GitSourceControlProvider` implementation (via SwiftGitX/libgit2).
 - `SourceControlStatus` enum with priority ordering for folder rollup.
 - `FolderRollup` — recursive rollup showing most important descendant status.
 - Auto-detection: walks up from root looking for `.git/`, `.jj/`, `.svn/`.

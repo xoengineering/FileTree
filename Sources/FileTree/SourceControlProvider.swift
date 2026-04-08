@@ -1,4 +1,5 @@
 import Foundation
+import SwiftGitX
 
 // MARK: - Source control status
 
@@ -61,57 +62,65 @@ public enum SourceControlMode: Sendable {
 }
 
 // MARK: - Git provider
+//
+// Uses SwiftGitX (libgit2 wrapper) to read git status directly from the .git directory.
+// No Process/shell needed — works cross-platform (macOS + iPadOS).
+// https://github.com/ibrahimcetin/SwiftGitX (pinned to 0.4.0)
 
 public struct GitSourceControlProvider: SourceControlProvider {
   public init() {}
 
   public func status(for rootURL: URL) async throws -> [URL: SourceControlStatus] {
-    let process = Process()
-    process.executableURL = URL(filePath: "/usr/bin/git")
-    process.arguments = ["-C", rootURL.path(), "status", "--porcelain=v1", "-uall"]
-    process.currentDirectoryURL = rootURL
-
-    let pipe = Pipe()
-    process.standardOutput = pipe
-    process.standardError = Pipe()
-
-    try process.run()
-    process.waitUntilExit()
-
-    let data = pipe.fileHandleForReading.readDataToEndOfFile()
-    guard let output = String(data: data, encoding: .utf8) else { return [:] }
+    let repository = try Repository(at: rootURL, createIfNotExists: false)
+    let entries = try repository.status()
 
     var result: [URL: SourceControlStatus] = [:]
+    let workingDirectory = try repository.workingDirectory
 
-    for line in output.split(separator: "\n", omittingEmptySubsequences: true) {
-      guard line.count >= 4 else { continue }
-      let indexStatus = line[line.startIndex]
-      let workTreeStatus = line[line.index(after: line.startIndex)]
-      let path = String(line.dropFirst(3))
+    for entry in entries {
+      let path =
+        entry.workingTree?.newFile.path
+        ?? entry.index?.newFile.path
+      guard let path else { continue }
 
-      let fileURL = rootURL.appending(path: path)
-      let status = parseStatus(index: indexStatus, workTree: workTreeStatus)
-      if let status { result[fileURL] = status }
+      let fileURL = workingDirectory.appending(path: path)
+      if let status = mapStatus(entry.status) {
+        result[fileURL] = status
+      }
     }
 
     return result
   }
 
-  private func parseStatus(index: Character, workTree: Character) -> SourceControlStatus? {
-    if index == "U" || workTree == "U" { return .conflict }
-    if index == "D" && workTree == "D" { return .conflict }
-    if index == "A" && workTree == "A" { return .conflict }
-    if index == "?" && workTree == "?" { return .untracked }
-    if index == "!" && workTree == "!" { return .ignored }
-    if index == "R" || workTree == "R" { return .renamed }
-    if index == "T" || workTree == "T" { return .typechange }
+  // Maps SwiftGitX's per-entry status array to our single SourceControlStatus.
+  // A file can have multiple statuses (e.g., staged + modified in worktree);
+  // we pick the most important one by priority.
+  private func mapStatus(_ statuses: [StatusEntry.Status]) -> SourceControlStatus? {
+    var best: SourceControlStatus?
+    for status in statuses {
+      if let mapped = mapSingleStatus(status) {
+        if let current = best {
+          if mapped < current { best = mapped }
+        } else {
+          best = mapped
+        }
+      }
+    }
+    return best
+  }
 
-    if workTree == "M" || workTree == "D" { return workTree == "D" ? .deleted : .modified }
-    if index == "M" { return .modified }
-    if index == "A" { return .added }
-    if index == "D" { return .deleted }
-
-    return nil
+  private func mapSingleStatus(_ status: StatusEntry.Status) -> SourceControlStatus? {
+    switch status {
+    case .conflicted:                                  return .conflict
+    case .indexModified, .workingTreeModified:          return .modified
+    case .indexNew:                                     return .added
+    case .indexDeleted, .workingTreeDeleted:            return .deleted
+    case .indexRenamed, .workingTreeRenamed:            return .renamed
+    case .workingTreeNew:                               return .untracked
+    case .indexTypeChange, .workingTreeTypeChange:      return .typechange
+    case .ignored:                                      return .ignored
+    case .current, .workingTreeUnreadable:              return nil
+    }
   }
 }
 
