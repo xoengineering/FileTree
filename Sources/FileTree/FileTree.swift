@@ -3,8 +3,8 @@ import SwiftUI
 /// A convention-over-configuration file tree sidebar for macOS apps.
 public struct FileTree: View {
   @State private var store: FileTreeStore
-  @Environment(\.fileTreeConfiguration) private var config
   @Environment(\.undoManager) private var undoManager
+  var config = FileTreeConfiguration()
 
   public init(root: URL) {
     self._store = State(initialValue: FileTreeStore(root: root))

@@ -14,7 +14,7 @@
 
 - **`Transferable` via `ProxyRepresentation`**: Used `MainActor.assumeIsolated` in the transfer closure since `FileTreeNode` properties are main-actor isolated. This works because SwiftUI drag operations happen on the main thread.
 
-- **Environment-based configuration**: All config flows through `EnvironmentValues.fileTreeConfiguration`. This means modifiers work on any parent view, not just directly on `FileTree`.
+- **Configuration scoped to FileTree**: All modifiers (`.clickBehavior()`, `.filter()`, etc.) are extensions on `FileTree`, not `View`. This prevents leaking into the host app's namespace and ensures configuration only applies to `FileTree` instances.
 
 - **Git status via SwiftGitX (libgit2)**: Uses [SwiftGitX](https://github.com/ibrahimcetin/SwiftGitX) v0.4.0 to read `.git` directly — no `Process` or shell needed. Cross-platform (macOS + iPadOS). Pinned to exact version; watch for new releases.
 

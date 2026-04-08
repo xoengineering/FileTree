@@ -47,7 +47,7 @@
 - `refreshSourceControl()` on the store.
 
 ### Phase 8 — Configuration API
-- SwiftUI environment-based configuration via `FileTreeConfiguration`.
+- Configuration via `FileTreeConfiguration`, with modifiers scoped to `FileTree` (not `View`).
 - View modifiers: `.clickBehavior()`, `.diminishedPatterns()`, `.filter()`, `.filterMatch()`, `.hiddenVisibility()`, `.ignorePatterns()`, `.selection()`, `.sourceControl()`.
 - Callback modifiers: `.onFileSelect()`, `.onFileOpen()`, `.onFileTrash()`, `.onFileRename()`, `.onFileMove()`.
 - `ClickBehavior` with per-action defaults and `ClickAction` enum; no named templates.

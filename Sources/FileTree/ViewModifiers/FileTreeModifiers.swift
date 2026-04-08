@@ -143,22 +143,9 @@ public struct FileTreeConfiguration: Sendable {
   public init() {}
 }
 
-// MARK: - Environment key
+// MARK: - Modifiers (scoped to FileTree, not View)
 
-private struct FileTreeConfigurationKey: EnvironmentKey {
-  static let defaultValue = FileTreeConfiguration()
-}
-
-extension EnvironmentValues {
-  var fileTreeConfiguration: FileTreeConfiguration {
-    get { self[FileTreeConfigurationKey.self] }
-    set { self[FileTreeConfigurationKey.self] = newValue }
-  }
-}
-
-// MARK: - View modifiers
-
-extension View {
+extension FileTree {
   public func clickBehavior(
     fileSingleClick: ClickAction? = nil,
     folderSingleClick: ClickAction? = nil,
@@ -166,100 +153,100 @@ extension View {
     folderDoubleClick: ClickAction? = nil,
     selectedLabelClick: ClickAction? = nil,
     enterKey: ClickAction? = nil
-  ) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      if let fileSingleClick { config.clickBehavior.fileSingleClick = fileSingleClick }
-      if let folderSingleClick { config.clickBehavior.folderSingleClick = folderSingleClick }
-      if let fileDoubleClick { config.clickBehavior.fileDoubleClick = fileDoubleClick }
-      if let folderDoubleClick { config.clickBehavior.folderDoubleClick = folderDoubleClick }
-      if let selectedLabelClick { config.clickBehavior.selectedLabelClick = selectedLabelClick }
-      if let enterKey { config.clickBehavior.enterKey = enterKey }
-    }
+  ) -> FileTree {
+    var copy = self
+    if let fileSingleClick { copy.config.clickBehavior.fileSingleClick = fileSingleClick }
+    if let folderSingleClick { copy.config.clickBehavior.folderSingleClick = folderSingleClick }
+    if let fileDoubleClick { copy.config.clickBehavior.fileDoubleClick = fileDoubleClick }
+    if let folderDoubleClick { copy.config.clickBehavior.folderDoubleClick = folderDoubleClick }
+    if let selectedLabelClick { copy.config.clickBehavior.selectedLabelClick = selectedLabelClick }
+    if let enterKey { copy.config.clickBehavior.enterKey = enterKey }
+    return copy
   }
 
-  public func contextMenu(_ configure: @escaping (inout ContextMenuConfiguration) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      configure(&config.contextMenu)
-    }
+  public func contextMenu(_ configure: (inout ContextMenuConfiguration) -> Void) -> FileTree {
+    var copy = self
+    configure(&copy.config.contextMenu)
+    return copy
   }
 
-  public func diminishedPatterns(_ patterns: Set<String>) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.diminishedPatterns = patterns
-    }
+  public func diminishedPatterns(_ patterns: Set<String>) -> FileTree {
+    var copy = self
+    copy.config.diminishedPatterns = patterns
+    return copy
   }
 
-  public func filter(_ enabled: FilterEnabled) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.filter = enabled
-    }
+  public func filter(_ enabled: FilterEnabled) -> FileTree {
+    var copy = self
+    copy.config.filter = enabled
+    return copy
   }
 
   public func filterMatch(
     target: FilterTarget? = nil,
     heuristic: FilterHeuristic? = nil
-  ) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      if let target { config.filterTarget = target }
-      if let heuristic { config.filterHeuristic = heuristic }
-    }
+  ) -> FileTree {
+    var copy = self
+    if let target { copy.config.filterTarget = target }
+    if let heuristic { copy.config.filterHeuristic = heuristic }
+    return copy
   }
 
-  public func hiddenVisibility(_ visibility: HiddenVisibility) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.hiddenVisibility = visibility
-    }
+  public func hiddenVisibility(_ visibility: HiddenVisibility) -> FileTree {
+    var copy = self
+    copy.config.hiddenVisibility = visibility
+    return copy
   }
 
-  public func ignorePatterns(_ patterns: Set<String>) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.ignorePatterns = patterns
-    }
+  public func ignorePatterns(_ patterns: Set<String>) -> FileTree {
+    var copy = self
+    copy.config.ignorePatterns = patterns
+    return copy
   }
 
-  public func selection(_ mode: SelectionMode) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.selection = mode
-    }
+  public func selection(_ mode: SelectionMode) -> FileTree {
+    var copy = self
+    copy.config.selection = mode
+    return copy
   }
 
   public func sourceControl(
     _ mode: SourceControlMode,
     style: (() -> SourceControlStyle)? = nil
-  ) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.sourceControlMode = mode
-      if let style { config.sourceControlStyle = style() }
-    }
+  ) -> FileTree {
+    var copy = self
+    copy.config.sourceControlMode = mode
+    if let style { copy.config.sourceControlStyle = style() }
+    return copy
   }
 
-  public func onFileSelect(_ action: @escaping @Sendable (URL) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileSelect = action
-    }
+  public func onFileSelect(_ action: @escaping @Sendable (URL) -> Void) -> FileTree {
+    var copy = self
+    copy.config.callbacks.onFileSelect = action
+    return copy
   }
 
-  public func onFileOpen(_ action: @escaping @Sendable (URL) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileOpen = action
-    }
+  public func onFileOpen(_ action: @escaping @Sendable (URL) -> Void) -> FileTree {
+    var copy = self
+    copy.config.callbacks.onFileOpen = action
+    return copy
   }
 
-  public func onFileTrash(_ action: @escaping @Sendable (URL) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileTrash = action
-    }
+  public func onFileTrash(_ action: @escaping @Sendable (URL) -> Void) -> FileTree {
+    var copy = self
+    copy.config.callbacks.onFileTrash = action
+    return copy
   }
 
-  public func onFileRename(_ action: @escaping @Sendable (URL, String) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileRename = action
-    }
+  public func onFileRename(_ action: @escaping @Sendable (URL, String) -> Void) -> FileTree {
+    var copy = self
+    copy.config.callbacks.onFileRename = action
+    return copy
   }
 
-  public func onFileMove(_ action: @escaping @Sendable (URL, URL) -> Void) -> some View {
-    transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileMove = action
-    }
+  public func onFileMove(_ action: @escaping @Sendable (URL, URL) -> Void) -> FileTree {
+    var copy = self
+    copy.config.callbacks.onFileMove = action
+    return copy
   }
 }
