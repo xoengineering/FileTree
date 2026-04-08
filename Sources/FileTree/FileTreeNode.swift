@@ -2,6 +2,8 @@ import Foundation
 import Observation
 import UniformTypeIdentifiers
 
+// @MainActor because it's @Observable and drives UI state.
+// Filesystem work is isolated to FileSystemActor instead.
 @MainActor
 @Observable
 public final class FileTreeNode: @MainActor Identifiable {

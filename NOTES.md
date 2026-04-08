@@ -1,24 +1,4 @@
-# Implementation Notes & Questions
-
-## Decisions Made
-
-- **`FileTreeNode` is `@MainActor`**: Since it's `@Observable` and drives UI state, I made it `@MainActor` to satisfy Swift 6.3 strict concurrency. All node access happens on the main actor, filesystem work is isolated to `FileSystemActor`.
-
-- **`List(children:)` over `OutlineGroup`**: Started with `List(children:)` as the README suggested. Works well. If performance issues arise with large trees, `OutlineGroup` or `DisclosureGroup` are the next options.
-
-- **Budget-based breadth-first prefetch**: `prefetch(from:budget:)` loads level by level until total item count exceeds the budget (default 500). Small projects get fully prefetched regardless of depth; large projects stop early and lazy-load on expand.
-
-- **`localizedStandardCompare` for sort**: Matches Finder's natural sort order. Cross-platform compatible.
-
-- **AppKit usage scoped with `#if os(macOS)`**: Context menu's "Reveal in Finder", "Copy Path", and "Copy Relative Path" use `NSWorkspace`/`NSPasteboard`. These are macOS-only concepts (no file paths or Finder on iPadOS), gated with `#if os(macOS)` so they simply don't exist on other platforms.
-
-- **`Transferable` via `ProxyRepresentation`**: Used `MainActor.assumeIsolated` in the transfer closure since `FileTreeNode` properties are main-actor isolated. This works because SwiftUI drag operations happen on the main thread.
-
-- **Configuration scoped to FileTree**: All modifiers (`.clickBehavior()`, `.filter()`, etc.) are extensions on `FileTree`, not `View`. This prevents leaking into the host app's namespace and ensures configuration only applies to `FileTree` instances.
-
-- **Git status via SwiftGitX (libgit2)**: Uses [SwiftGitX](https://github.com/ibrahimcetin/SwiftGitX) v0.4.0 to read `.git` directly — no `Process` or shell needed. Cross-platform (macOS + iPadOS). Pinned to exact version; watch for new releases.
-
-- **`SourceControlStyle` uses builder pattern**: `.badges()`, `.badgeColors()`, `.labelColors()` each return a new `SourceControlStyle`. This matches the README's scoped `Style()` builder design.
+# Implementation Notes
 
 ## Not Yet Implemented
 

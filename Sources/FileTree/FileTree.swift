@@ -27,6 +27,8 @@ public struct FileTree: View {
         )
       }
 
+      // List(children:) over OutlineGroup — works well, revisit if performance
+      // issues arise with large trees (OutlineGroup or DisclosureGroup as fallbacks).
       List(store.rootNode.children ?? [], children: \.children) { node in
         FileTreeRow(
           node: node,

@@ -58,6 +58,8 @@ public enum FilterEnabled: Sendable {
 }
 
 // MARK: - Source control style
+// Builder pattern: .badges(), .badgeColors(), .labelColors() each return a new
+// SourceControlStyle for use inside the .sourceControl() modifier's style closure.
 
 public struct SourceControlStyle: Sendable {
   public enum BadgeStyle: Sendable {

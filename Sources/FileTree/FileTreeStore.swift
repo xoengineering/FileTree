@@ -365,6 +365,8 @@ public final class FileTreeStore {
     parent.children = sortedFoldersFirst(parent.children ?? [])
   }
 
+  // localizedStandardCompare matches Finder's natural sort order
+  // (case-insensitive, numeric ordering like "file2" < "file10", diacritics).
   private func sortedFoldersFirst(_ nodes: [FileTreeNode]) -> [FileTreeNode] {
     let alphabetical: (FileTreeNode, FileTreeNode) -> Bool = {
       $0.name.localizedStandardCompare($1.name) == .orderedAscending
