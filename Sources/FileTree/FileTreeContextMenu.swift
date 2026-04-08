@@ -1,5 +1,8 @@
 import SwiftUI
 
+// AppKit is needed for NSWorkspace (Reveal in Finder) and NSPasteboard (Copy Path).
+// SwiftUI has no cross-platform equivalents for these system services.
+// AppKit is already loaded in every macOS SwiftUI app — this import is zero-cost.
 #if os(macOS)
   import AppKit
 #endif
@@ -61,6 +64,7 @@ struct FileTreeContextMenu: View {
       Divider()
     }
 
+    // macOS-only: Finder and file paths don't exist on iPadOS.
     #if os(macOS)
       if menuConfiguration.revealInFinder {
         Button("Reveal in Finder") {
