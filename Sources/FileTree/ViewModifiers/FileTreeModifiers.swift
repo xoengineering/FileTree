@@ -98,6 +98,20 @@ public struct SourceControlStyle: Sendable {
   }
 }
 
+// MARK: - Context menu configuration
+
+public struct ContextMenuConfiguration: Sendable {
+  public var copyPath: Bool = true
+  public var copyRelativePath: Bool = true
+  public var newFile: Bool = true
+  public var newFolder: Bool = true
+  public var rename: Bool = true
+  public var revealInFinder: Bool = true
+  public var trash: Bool = true
+
+  public init() {}
+}
+
 // MARK: - Callbacks
 
 public struct FileTreeCallbacks: Sendable {
@@ -124,6 +138,7 @@ public struct FileTreeConfiguration: Sendable {
   public var sourceControlMode: SourceControlMode = .disabled
   public var sourceControlStyle: SourceControlStyle = SourceControlStyle()
   public var callbacks: FileTreeCallbacks = FileTreeCallbacks()
+  public var contextMenu: ContextMenuConfiguration = ContextMenuConfiguration()
 
   public init() {}
 }
@@ -159,6 +174,12 @@ extension View {
       if let folderDoubleClick { config.clickBehavior.folderDoubleClick = folderDoubleClick }
       if let selectedLabelClick { config.clickBehavior.selectedLabelClick = selectedLabelClick }
       if let enterKey { config.clickBehavior.enterKey = enterKey }
+    }
+  }
+
+  public func contextMenu(_ configure: @escaping (inout ContextMenuConfiguration) -> Void) -> some View {
+    transformEnvironment(\.fileTreeConfiguration) { config in
+      configure(&config.contextMenu)
     }
   }
 

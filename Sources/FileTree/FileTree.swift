@@ -40,7 +40,11 @@ public struct FileTree: View {
           config.callbacks.onFileSelect?(node.url)
         }
         .contextMenu {
-          FileTreeContextMenu(node: node, store: store)
+          FileTreeContextMenu(
+            node: node,
+            store: store,
+            menuConfiguration: config.contextMenu
+          )
         }
       }
     }

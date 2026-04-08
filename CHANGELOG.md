@@ -14,7 +14,8 @@
 ### Phase 2 — Interactivity
 - Selection state (`selectedNode`) with `select()`/`deselect()`.
 - File mutations: `trashNode()`, `renameNode()`, `createFile()`, `createFolder()`.
-- Right-click context menu: new file, new folder, rename, delete, reveal in Finder, copy path.
+- Right-click context menu: new folder, new file, rename, trash, reveal in Finder, copy path, copy relative path.
+- `ContextMenuConfiguration` — each default menu item individually disableable by host app.
 
 ### Phase 3 — File watching
 - `FileSystemWatcher` using `DispatchSource.makeFileSystemObjectSource` with 100ms debounce.

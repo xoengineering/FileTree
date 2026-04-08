@@ -36,7 +36,7 @@ These all work out of the box with no configuration:
 - **Enter key** toggles rename mode — enters rename when selected, confirms and saves when renaming
 - **Escape key** exits rename mode, discards changes
 - **Disclosure triangles** expand/collapse folders (independent of click behavior)
-- **Right-click** context menu on files and folders: rename, trash, new file, new folder, reveal in Finder
+- **Right-click** context menu on files and folders: new folder, new file, rename, trash, reveal in Finder, copy path, copy relative path
 - **Drag and drop** to move files/folders within the tree (real filesystem operations, with undo support via Cmd+Z)
 - **Folders sorted first**, then alphabetical
 - **Icons inferred from UTType** automatically
@@ -468,7 +468,8 @@ Zero external dependencies.
 
 ### Phase 2 — Interactivity
 - Single-click to open (file) / select (folder)
-- Right-click context menu (rename, trash, new file/folder, reveal in Finder)
+- Right-click context menu (new folder, new file, rename, trash, reveal in Finder, copy path, copy relative path)
+- Context menu items individually disableable via `.contextMenu { $0.rename = false }`
 - Selection state management
 - Undo support for destructive operations
 
@@ -579,4 +580,4 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 - [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
 - [x] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
 - [ ] Multi-level undo stack for rename and move operations
-- [ ] Context menu enabled by default with all standard items; each item individually disableable by host app
+- [x] Context menu enabled by default with all standard items; each item individually disableable by host app
