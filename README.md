@@ -456,3 +456,8 @@ Zero external dependencies.
 - Starts/stops watchers as nodes expand/collapse
 - Coalesces events with a short debounce (~100ms) to handle bulk changes
 - Falls back to polling if DispatchSource isn't available (edge case)
+
+### Constraints
+
+- **Pure SwiftUI, no AppKit views.** `NSOutlineView` is off limits. If `List(children:)` proves insufficient, explore `OutlineGroup` and `DisclosureGroup` before reaching for AppKit. (AppKit system services like `NSPasteboard` and `NSWorkspace` are acceptable — they're gated with `#if os(macOS)`.)
+- **Minimum deployment target:** macOS 26.4, Swift 6.3.
