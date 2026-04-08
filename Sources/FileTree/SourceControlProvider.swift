@@ -66,6 +66,13 @@ public enum SourceControlMode: Sendable {
 // Uses SwiftGitX (libgit2 wrapper) to read git status directly from the .git directory.
 // No Process/shell needed — works cross-platform (macOS + iPadOS).
 // https://github.com/ibrahimcetin/SwiftGitX (pinned to 0.4.0)
+//
+// When adding a second provider (jj, svn, etc.):
+// 1. Extract this file into a SourceControl/ directory
+// 2. Keep protocol, shared types, detection, and rollup in SourceControl/SourceControlProvider.swift
+// 3. One file per provider: SourceControl/GitProvider.swift, SourceControl/JujutsuProvider.swift, etc.
+// 4. Add the new case to SourceControlMode and SourceControlDetection.detect(from:)
+// https://github.com/ibrahimcetin/SwiftGitX (pinned to 0.4.0)
 
 public struct GitSourceControlProvider: SourceControlProvider {
   public init() {}
