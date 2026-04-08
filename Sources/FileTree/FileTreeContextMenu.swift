@@ -1,6 +1,6 @@
 import SwiftUI
 
-#if canImport(AppKit)
+#if os(macOS)
   import AppKit
 #endif
 
@@ -61,7 +61,7 @@ struct FileTreeContextMenu: View {
       Divider()
     }
 
-    #if canImport(AppKit)
+    #if os(macOS)
       if menuConfiguration.revealInFinder {
         Button("Reveal in Finder") {
           NSWorkspace.shared.activateFileViewerSelecting([node.url])
