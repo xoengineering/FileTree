@@ -30,15 +30,11 @@ public final class FileTreeStore {
 
     do {
       let entries = try await fileSystemActor.contentsOfDirectory(at: node.url)
-      let children =
+      let nodes =
         entries
         .filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
         .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder, isSymlink: $0.isSymlink) }
-        .sorted { leftChild, rightChild in
-          if leftChild.isFolder != rightChild.isFolder { return leftChild.isFolder }
-          return leftChild.name.localizedStandardCompare(rightChild.name) == .orderedAscending
-        }
-      node.children = children
+      node.children = sortedFoldersFirst(nodes)
     } catch {
       node.children = []
     }
@@ -338,9 +334,15 @@ public final class FileTreeStore {
   private func insertNodeSorted(_ node: FileTreeNode, into parent: FileTreeNode) {
     if parent.children == nil { parent.children = [] }
     parent.children?.append(node)
-    parent.children?.sort { lhs, rhs in
-      if lhs.isFolder != rhs.isFolder { return lhs.isFolder }
-      return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+    parent.children = sortedFoldersFirst(parent.children ?? [])
+  }
+
+  private func sortedFoldersFirst(_ nodes: [FileTreeNode]) -> [FileTreeNode] {
+    let alphabetical: (FileTreeNode, FileTreeNode) -> Bool = {
+      $0.name.localizedStandardCompare($1.name) == .orderedAscending
     }
+    let folders = nodes.filter(\.isFolder).sorted(by: alphabetical)
+    let files = nodes.filter { !$0.isFolder }.sorted(by: alphabetical)
+    return folders + files
   }
 }
