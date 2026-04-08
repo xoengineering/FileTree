@@ -117,9 +117,9 @@ Clicking into the filter field enters filter mode. The tree filters live as the 
 
 ```swift
 FileTree(root: projectURL)
-    .filter(.disabled)                          // hide the filter field entirely
-    .filterMatch(target: .fileNames)             // only match file names
-    .filterMatch(heuristic: .lexical)            // strict matching
+    .filter(.disabled)                 // hide the filter field entirely
+    .filterMatch(target: .fileNames)   // only match file names
+    .filterMatch(heuristic: .lexical)  // strict matching
 ```
 
 #### Expansion State Restoration
@@ -144,9 +144,9 @@ The host app can tell FileTree about the state of files to get visual indicators
 
 ```swift
 FileTree(root: projectURL)
-    .openFiles(openTabURLs)         // Set<URL> — files currently open in tabs
-    .focusedFile(activeTabURL)       // URL? — the currently focused/active tab
-    .modifiedFiles(unsavedURLs)      // Set<URL> — files with unsaved changes
+    .openFiles(openTabURLs)      // Set<URL> — files currently open in tabs
+    .focusedFile(activeTabURL)   // URL? — the currently focused/active tab
+    .modifiedFiles(unsavedURLs)  // Set<URL> — files with unsaved changes
 ```
 
 **Default visual treatment** (all configurable via custom row content):
@@ -165,9 +165,9 @@ FileTree detects and displays source control status for files and folders. Enabl
 
 ```swift
 FileTree(root: projectURL)
-    .sourceControl(.auto)     // default — auto-detect .git, .jj, .svn, etc.
-    .sourceControl(.git)      // explicitly use git
-    .sourceControl(.disabled) // no source control awareness
+    .sourceControl(.auto)      // default — auto-detect .git, .jj, .svn, etc.
+    .sourceControl(.git)       // explicitly use git
+    .sourceControl(.disabled)  // no source control awareness
 ```
 
 When enabled, FileTree runs the equivalent of `git status` (or the appropriate source control command) and annotates files and folders in the tree.
@@ -212,9 +212,9 @@ FileTree(root: projectURL)
 **Badges** — a text character or SF Symbol, right-aligned in the row (à la Xcode/CodeEdit):
 
 ```swift
-.badges(.letters)    // A, M, D, U, C, R, S, T (default when source control enabled)
-.badges(.dots)       // • for all statuses
-.badges(nil)         // no badges
+.badges(.letters)  // A, M, D, U, C, R, S, T (default when source control enabled)
+.badges(.dots)     // • for all statuses
+.badges(nil)       // no badges
 
 // Custom per-status — string values
 .badges([
@@ -239,8 +239,8 @@ FileTree(root: projectURL)
 **Badge colors** — tint the badge character/symbol/dot itself. Off by default (badges render in the default text color):
 
 ```swift
-.badgeColors(.standard)   // warm for modified, green for untracked, red for conflict, etc.
-.badgeColors(nil)          // default — no badge color, uses default text color
+.badgeColors(.standard)  // warm for modified, green for untracked, red for conflict, etc.
+.badgeColors(nil)        // default — no badge color, uses default text color
 
 // Custom per-status
 .badgeColors([
@@ -254,8 +254,8 @@ FileTree(root: projectURL)
 **Label colors** — tint the filename text (à la Zed/VS Code). Off by default:
 
 ```swift
-.labelColors(.standard)   // same palette as badgeColors, applied to the filename
-.labelColors(nil)          // default — no label color changes
+.labelColors(.standard)  // same palette as badgeColors, applied to the filename
+.labelColors(nil)        // default — no label color changes
 
 // Custom per-status
 .labelColors([
@@ -275,7 +275,7 @@ FileTree(root: projectURL)
     .modified: Image(systemName: "pencil.circle.fill"),
     // ...
 ])
-.iconOverlays(nil)   // default — no overlays
+.iconOverlays(nil)  // default — no overlays
 ```
 
 All four layers compose independently via chaining on `Style()`. Examples matching existing editors:
@@ -366,22 +366,22 @@ Override any default when you need to:
 
 ```swift
 FileTree(root: projectURL)
-    .clickBehavior(selectedLabelClick: .noop)     // disable rename-on-click
+    .clickBehavior(selectedLabelClick: .noop)  // disable rename-on-click
     .sort(by: myComparator)
     .ignorePatterns([".env", "node_modules/"])
     .diminishedPatterns([".keep", ".gitkeep"])
     .hiddenVisibility(.diminished)
     .selection(.multiple)
-    .filter(.enabled)                            // default; .disabled to hide
-    .filterMatch(target: .both, heuristic: .fuzzy) // defaults
-    .openFiles(openTabURLs)                       // files open in tabs
-    .focusedFile(activeTabURL)                    // currently active tab
-    .modifiedFiles(unsavedURLs)                   // unsaved changes
-    .sourceControl(.auto) {                                  // source control detection
+    .filter(.enabled)                              // default; .disabled to hide
+    .filterMatch(target: .both, heuristic: .fuzzy)  // defaults
+    .openFiles(openTabURLs)                         // files open in tabs
+    .focusedFile(activeTabURL)                      // currently active tab
+    .modifiedFiles(unsavedURLs)                     // unsaved changes
+    .sourceControl(.auto) {                         // source control detection
         Style()
-            .badges(.letters)                              // default when enabled
-            .badgeColors(.standard)                        // opt-in badge tinting
-            .labelColors(.standard)                        // opt-in filename tinting
+            .badges(.letters)        // default when enabled
+            .badgeColors(.standard)  // opt-in badge tinting
+            .labelColors(.standard)  // opt-in filename tinting
     }
     .rowContent { item in
         // completely custom row view
@@ -405,18 +405,18 @@ FileTree/
 ├── Package.swift
 ├── Sources/
 │   └── FileTree/
-│       ├── FileTree.swift            // Public View API
-│       ├── FileTreeNode.swift            // @Observable tree node model
-│       ├── FileTreeStore.swift           // @Observable store, owns the tree
-│       ├── FileSystemWatcher.swift       // DispatchSource-based file watching
-│       ├── FileTreeDefaults.swift        // Default ignore patterns, sort, etc.
-│       ├── FileTreeRow.swift             // Default row view (icon + label)
-│       ├── FileTreeDragDrop.swift        // Drag and drop handling
-│       ├── FileTreeContextMenu.swift     // Default context menu
-│       ├── FileTreeFilter.swift          // Filter field, fuzzy/lexical matching
-│       ├── SourceControlProvider.swift   // Source control protocol + git/jj/svn implementations
+│       ├── FileTree.swift               // Public View API
+│       ├── FileTreeNode.swift           // @Observable tree node model
+│       ├── FileTreeStore.swift          // @Observable store, owns the tree
+│       ├── FileSystemWatcher.swift      // DispatchSource-based file watching
+│       ├── FileTreeDefaults.swift       // Default ignore patterns, sort, etc.
+│       ├── FileTreeRow.swift            // Default row view (icon + label)
+│       ├── FileTreeDragDrop.swift       // Drag and drop handling
+│       ├── FileTreeContextMenu.swift    // Default context menu
+│       ├── FileTreeFilter.swift         // Filter field, fuzzy/lexical matching
+│       ├── SourceControlProvider.swift  // Source control protocol + git implementation
 │       └── ViewModifiers/
-│           └── FileTreeModifiers.swift   // All view modifiers (.clickBehavior, .filter, etc.)
+│           └── FileTreeModifiers.swift  // All view modifiers (.clickBehavior, .filter, etc.)
 └── Tests/
     └── FileTreeTests/
 ```
