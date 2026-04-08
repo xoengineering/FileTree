@@ -114,6 +114,7 @@ public struct FileTreeCallbacks: Sendable {
 
 public struct FileTreeConfiguration: Sendable {
   public var clickBehavior: ClickBehavior = ClickBehavior()
+  public var diminishedPatterns: Set<String> = []
   public var filter: FilterEnabled = .enabled
   public var filterTarget: FilterTarget = .both
   public var filterHeuristic: FilterHeuristic = .fuzzy
@@ -158,6 +159,12 @@ extension View {
       if let folderDoubleClick { config.clickBehavior.folderDoubleClick = folderDoubleClick }
       if let selectedLabelClick { config.clickBehavior.selectedLabelClick = selectedLabelClick }
       if let enterKey { config.clickBehavior.enterKey = enterKey }
+    }
+  }
+
+  public func diminishedPatterns(_ patterns: Set<String>) -> some View {
+    transformEnvironment(\.fileTreeConfiguration) { config in
+      config.diminishedPatterns = patterns
     }
   }
 

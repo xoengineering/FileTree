@@ -50,13 +50,21 @@ These are hidden by default: `.git`, `.DS_Store`, `build/`, `.build/`, `.swiftpm
 
 ### Three-State Visibility
 
-Files matching ignore patterns have three states:
+Files and folders can have one of three visibility states:
 
 | State | Behavior |
 |-------|----------|
-| **Hidden** (default) | Not shown |
+| **Visible** | Shown normally (default) |
 | **Diminished** | Shown with reduced opacity |
-| **Visible** | Shown normally |
+| **Hidden** | Not shown |
+
+`.ignorePatterns(...)` controls which files are **hidden**. `.diminishedPatterns(...)` controls which files are **diminished**. These are independent — a file matching `.ignorePatterns` is hidden regardless of `.diminishedPatterns`.
+
+```swift
+FileTree(root: projectURL)
+    .ignorePatterns([".git", ".DS_Store", ".build"])  // hidden
+    .diminishedPatterns([".keep", ".gitkeep"])         // visible but dimmed
+```
 
 ### Click Behavior
 
@@ -361,6 +369,7 @@ FileTree(root: projectURL)
     .clickBehavior(selectedLabelClick: .noop)     // disable rename-on-click
     .sort(by: myComparator)
     .ignorePatterns([".env", "node_modules/"])
+    .diminishedPatterns([".keep", ".gitkeep"])
     .hiddenVisibility(.diminished)
     .selection(.multiple)
     .filter(.enabled)                            // default; .disabled to hide
@@ -564,9 +573,9 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 - [x] Update behavior comparison table to reflect single unified set of defaults (single-click opens, etc.)
 - [x] Clarify that the default models sidebar-style file trees (List/Detail pattern), not Finder icon-view
 - [x] Decide which options `.clickBehavior` exposes directly (rename-on-click being the main axis of variation)
-- [ ] Make three-state visibility (visible/diminished/hidden) pattern-based and independent from git ignore
-- [ ] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
-- [ ] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
+- [x] Make three-state visibility (visible/diminished/hidden) pattern-based and independent from git ignore
+- [x] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
+- [x] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
 - [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
 - [x] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
 - [ ] Multi-level undo stack for rename and move operations
