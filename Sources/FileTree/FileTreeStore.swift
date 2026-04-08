@@ -34,9 +34,9 @@ public final class FileTreeStore {
         entries
         .filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
         .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder, isSymlink: $0.isSymlink) }
-        .sorted { lhs, rhs in
-          if lhs.isFolder != rhs.isFolder { return lhs.isFolder }
-          return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        .sorted { leftChild, rightChild in
+          if leftChild.isFolder != rightChild.isFolder { return leftChild.isFolder }
+          return leftChild.name.localizedStandardCompare(rightChild.name) == .orderedAscending
         }
       node.children = children
     } catch {
