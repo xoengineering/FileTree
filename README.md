@@ -591,3 +591,18 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 - **Include a demo app in the repo** — a minimal macOS app with `NavigationSplitView` + `FileTree` pointed at a configurable directory. Essential for manual testing throughout development. Keep it in an `Example/` directory alongside the package.
 - **Pure SwiftUI, no AppKit.** Do not `import AppKit`. The entire point of this package is to provide a native SwiftUI file tree without falling back to `NSOutlineView`. If `List(children:)` proves insufficient, explore `OutlineGroup` and `DisclosureGroup` before reaching for AppKit.
 - **Minimum deployment target:** macOS 26.4, Swift 6.3.
+
+## TODO
+
+- [ ] Remove `.finder`, `.editor`, and `.custom` named click behavior templates
+- [ ] Lift individual click behavior options directly onto `.clickBehavior` modifier
+- [ ] Update behavior comparison table to reflect single unified set of defaults (single-click opens, etc.)
+- [ ] Clarify that the default models sidebar-style file trees (List/Detail pattern), not Finder icon-view
+- [ ] Decide which options `.clickBehavior` exposes directly (rename-on-click being the main axis of variation)
+- [ ] Make three-state visibility (visible/diminished/hidden) pattern-based and independent from git ignore
+- [ ] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
+- [ ] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
+- [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
+- [ ] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
+- [ ] Multi-level undo stack for rename and move operations
+- [ ] Context menu enabled by default with all standard items; each item individually disableable by host app
