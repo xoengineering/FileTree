@@ -28,9 +28,9 @@ struct FileTreeContextMenu: View {
       onRenameRequest()
     }
 
-    Button("Delete", role: .destructive) {
+    Button("Trash", role: .destructive) {
       Task {
-        try? await store.deleteNode(node)
+        try? await store.trashNode(node)
       }
     }
 

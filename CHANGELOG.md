@@ -13,7 +13,7 @@
 
 ### Phase 2 — Interactivity
 - Selection state (`selectedNode`) with `select()`/`deselect()`.
-- File mutations: `deleteNode()`, `renameNode()`, `createFile()`, `createFolder()`.
+- File mutations: `trashNode()`, `renameNode()`, `createFile()`, `createFolder()`.
 - Right-click context menu: new file, new folder, rename, delete, reveal in Finder, copy path.
 
 ### Phase 3 — File watching
@@ -47,7 +47,7 @@
 ### Phase 8 — Configuration API
 - SwiftUI environment-based configuration via `FileTreeConfiguration`.
 - View modifiers: `.clickBehavior()`, `.filter()`, `.filterMatch()`, `.hiddenVisibility()`, `.ignorePatterns()`, `.selection()`, `.sourceControl()`.
-- Callback modifiers: `.onFileSelect()`, `.onFileOpen()`, `.onFileDelete()`, `.onFileRename()`, `.onFileMove()`.
+- Callback modifiers: `.onFileSelect()`, `.onFileOpen()`, `.onFileTrash()`, `.onFileRename()`, `.onFileMove()`.
 - `ClickBehavior` templates: `.finder` (default), `.editor`, `.custom(...)`.
 - `SourceControlStyle` builder: `.badges()`, `.badgeColors()`, `.labelColors()`.
 - File state convenience modifiers: `.openFiles()`, `.focusedFile()`, `.modifiedFiles()`.

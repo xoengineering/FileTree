@@ -214,8 +214,8 @@ public final class FileTreeStore {
 
   // MARK: - Mutations
 
-  public func deleteNode(_ node: FileTreeNode) async throws {
-    try await fileSystemActor.deleteItem(at: node.url)
+  public func trashNode(_ node: FileTreeNode) async throws {
+    try await fileSystemActor.trashItem(at: node.url)
     removeNodeFromParent(node)
     if selectedNode === node { selectedNode = nil }
   }

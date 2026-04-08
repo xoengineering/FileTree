@@ -124,10 +124,10 @@ struct FileTreeStoreTests {
     #expect(store.selectedNode == nil)
   }
 
-  @Test func deletesFile() async throws {
+  @Test func trashesFile() async throws {
     let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-    let file = tempDir.appending(path: "deleteme.txt")
+    let file = tempDir.appending(path: "trashme.txt")
     try "hello".write(to: file, atomically: true, encoding: .utf8)
 
     let store = FileTreeStore(root: tempDir)
@@ -135,7 +135,7 @@ struct FileTreeStoreTests {
     #expect(store.rootNode.children?.count == 1)
 
     let node = store.rootNode.children!.first!
-    try await store.deleteNode(node)
+    try await store.trashNode(node)
 
     #expect(!FileManager.default.fileExists(atPath: file.path()))
     #expect(store.rootNode.children?.isEmpty == true)

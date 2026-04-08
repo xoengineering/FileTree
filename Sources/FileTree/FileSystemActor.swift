@@ -23,7 +23,7 @@ actor FileSystemActor {
     }
   }
 
-  func deleteItem(at url: URL) throws {
+  func trashItem(at url: URL) throws {
     try FileManager.default.trashItem(at: url, resultingItemURL: nil)
   }
 

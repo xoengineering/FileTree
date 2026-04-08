@@ -36,7 +36,7 @@ These all work out of the box with no configuration:
 - **Enter key** toggles rename mode — enters rename when selected, confirms and saves when renaming
 - **Escape key** exits rename mode, discards changes
 - **Disclosure triangles** expand/collapse folders (independent of click behavior)
-- **Right-click** context menu on files and folders: rename, delete, new file, new folder, reveal in Finder
+- **Right-click** context menu on files and folders: rename, trash, new file, new folder, reveal in Finder
 - **Drag and drop** to move files/folders within the tree (real filesystem operations, with undo support via Cmd+Z)
 - **Folders sorted first**, then alphabetical
 - **Icons inferred from UTType** automatically
@@ -413,7 +413,7 @@ FileTree(root: projectURL)
     }
     .onFileSelect { url in }
     .onFileOpen { url in }
-    .onFileDelete { url in }
+    .onFileTrash { url in }
     .onFileRename { url, newName in }
     .onFileMove { source, destination in }
     .contextMenu { item in
@@ -452,7 +452,7 @@ Zero external dependencies.
 
 **`FileTreeNode`** — `@Observable`, `Identifiable`. Represents one file or folder. Holds URL, children (optional, lazy-loaded), expansion state, visibility state, file state (open/focused/modified), and source control status. Conforms to `Transferable` for drag and drop.
 
-**`FileTreeStore`** — `@Observable`. Owns the root node, manages the tree lifecycle, handles filesystem watching, prefetching, and mutation operations (move, rename, delete with undo). Actor-isolated filesystem work to satisfy Swift 6.2 strict concurrency.
+**`FileTreeStore`** — `@Observable`. Owns the root node, manages the tree lifecycle, handles filesystem watching, prefetching, and mutation operations (move, rename, trash with undo). Actor-isolated filesystem work to satisfy Swift 6.2 strict concurrency.
 
 **`FileSystemWatcher`** — Wraps `DispatchSource.makeFileSystemObjectSource`. Watches expanded directories. Coalesces rapid changes (e.g. `git checkout`) to avoid thrashing the view hierarchy.
 
@@ -493,7 +493,7 @@ Zero external dependencies.
 
 ### Phase 2 — Interactivity
 - Single-click to open (file) / select (folder)
-- Right-click context menu (rename, delete, new file/folder, reveal in Finder)
+- Right-click context menu (rename, trash, new file/folder, reveal in Finder)
 - Selection state management
 - Undo support for destructive operations
 
@@ -561,10 +561,9 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 
 ### Context Menu
 
-- **Default items**: Rename, Delete, New File, New Folder, Reveal in Finder. Should "Duplicate" be a default?
-- **File vs folder menus**: Should the context menu differ? Folders might get "New File Inside" and "New Folder Inside", files might get "Open With..." or "Copy Path".
+- **Default items**: New Folder, New File, Rename, Trash, Reveal in Finder, Copy Path, Copy Relative Path. Should "Duplicate" be a default?
+- **File vs folder menus**: Should the context menu differ? Folders might get "New File Inside" and "New Folder Inside", files might get "Open With...".
 - **Custom item composition**: Do custom items from `.contextMenu` append to the defaults, prepend, or replace? Is there a way to remove specific default items?
-- **Delete behavior**: Move to Trash (recoverable) or permanent delete? Trash is almost certainly the right default. Should it require confirmation?
 
 ### Accessibility
 
@@ -603,6 +602,6 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 - [ ] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
 - [ ] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
 - [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
-- [ ] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
+- [x] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
 - [ ] Multi-level undo stack for rename and move operations
 - [ ] Context menu enabled by default with all standard items; each item individually disableable by host app

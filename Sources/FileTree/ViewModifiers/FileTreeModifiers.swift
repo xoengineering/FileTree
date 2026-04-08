@@ -123,7 +123,7 @@ public struct SourceControlStyle: Sendable {
 public struct FileTreeCallbacks: Sendable {
   public var onFileSelect: (@Sendable (URL) -> Void)?
   public var onFileOpen: (@Sendable (URL) -> Void)?
-  public var onFileDelete: (@Sendable (URL) -> Void)?
+  public var onFileTrash: (@Sendable (URL) -> Void)?
   public var onFileRename: (@Sendable (URL, String) -> Void)?
   public var onFileMove: (@Sendable (URL, URL) -> Void)?
 
@@ -225,9 +225,9 @@ extension View {
     }
   }
 
-  public func onFileDelete(_ action: @escaping @Sendable (URL) -> Void) -> some View {
+  public func onFileTrash(_ action: @escaping @Sendable (URL) -> Void) -> some View {
     transformEnvironment(\.fileTreeConfiguration) { config in
-      config.callbacks.onFileDelete = action
+      config.callbacks.onFileTrash = action
     }
   }
 
