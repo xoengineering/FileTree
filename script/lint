@@ -2,3 +2,4 @@
 set -e
 cd "$(dirname "$0")/.."
 swift format lint --recursive Sources/ Tests/
+swiftlint lint --strict

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 @Observable
-public final class FileTreeNode: @MainActor Identifiable, Sendable {
+public final class FileTreeNode: @MainActor Identifiable {
   public private(set) var id: URL
   public private(set) var url: URL
   public private(set) var name: String

@@ -39,8 +39,8 @@ struct FileSystemWatcherTests {
     watcher.start()
 
     // Create multiple files rapidly
-    for i in 0..<5 {
-      let file = tempDir.appending(path: "file\(i).txt")
+    for index in 0..<5 {
+      let file = tempDir.appending(path: "file\(index).txt")
       try "hello".write(to: file, atomically: true, encoding: .utf8)
       try await Task.sleep(for: .milliseconds(10))
     }

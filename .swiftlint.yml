@@ -1,0 +1,13 @@
+excluded:
+  - .build
+
+disabled_rules:
+  - trailing_comma
+
+type_body_length:
+  warning: 300
+  error: 400
+
+cyclomatic_complexity:
+  warning: 15
+  error: 20

@@ -34,9 +34,9 @@ public final class FileTreeStore {
         entries
         .filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
         .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder, isSymlink: $0.isSymlink) }
-        .sorted { a, b in
-          if a.isFolder != b.isFolder { return a.isFolder }
-          return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        .sorted { lhs, rhs in
+          if lhs.isFolder != rhs.isFolder { return lhs.isFolder }
+          return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
       node.children = children
     } catch {
@@ -338,9 +338,9 @@ public final class FileTreeStore {
   private func insertNodeSorted(_ node: FileTreeNode, into parent: FileTreeNode) {
     if parent.children == nil { parent.children = [] }
     parent.children?.append(node)
-    parent.children?.sort { a, b in
-      if a.isFolder != b.isFolder { return a.isFolder }
-      return a.name.localizedStandardCompare(b.name) == .orderedAscending
+    parent.children?.sort { lhs, rhs in
+      if lhs.isFolder != rhs.isFolder { return lhs.isFolder }
+      return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
     }
   }
 }
