@@ -22,23 +22,19 @@ Notes from overnight implementation across all 9 phases.
 
 - **`SourceControlStyle` uses builder pattern**: `.badges()`, `.badgeColors()`, `.labelColors()` each return a new `SourceControlStyle`. This matches the README's scoped `Style()` builder design.
 
-## Questions for You
+## Not Yet Implemented
 
-- **Fixture `.git`/`.DS_Store`/`.build` files**: Created these as fixture files for testing ignore patterns. They're tracked via `.gitkeep`. Does that feel right?
+- **SourceControlStyle not yet wired to row rendering**: The `SourceControlStyle` builder exists and the statuses are computed, but the actual badge/color rendering in `FileTreeRow` isn't wired up yet. The row shows file state indicators but not source control badges.
 
-- **`build/` in ignore patterns**: Matching on exact name, not checking if it's a directory. Should we only ignore `build` when it's a folder?
-
-- **`trashItem` for delete**: Using `FileManager.trashItem` (moves to Trash) instead of `removeItem`. This is recoverable. Correct default?
-
-- **SourceControlStyle not yet wired to row rendering**: The `SourceControlStyle` builder exists and the statuses are computed, but the actual badge/color rendering in `FileTreeRow` isn't wired up yet. The row shows file state indicators but not source control badges. Should be a small follow-up.
-
-- **Custom row content**: The `.rowContent` modifier mentioned in the README isn't implemented yet — it requires a more involved generic approach on the `FileTree` view. Flagging for follow-up.
+- **Custom row content**: The `.rowContent` modifier mentioned in the README isn't implemented yet — it requires a more involved generic approach on the `FileTree` view.
 
 - **Multi-select**: `SelectionMode.multiple` exists in the config but isn't implemented in the store (still single-select). The plumbing is ready.
 
+- **Filter results as flat list**: Redesign filter results as a flat list with relative path context (not nested tree) — needs hands-on validation with the demo app.
+
 ## Skipped / Blocked
 
-- **Example app**: Needs an Xcode project with a macOS app target. Skipped — we'll set it up together.
+- **Example app**: Needs a minimal macOS app target. Can be built with `swift run` (no Xcode project required).
 
 - **Reduced motion**: Not yet respecting `accessibilityReduceMotion` for expand/collapse animations. SwiftUI's `List` handles its own animations, so this may need custom disclosure groups.
 

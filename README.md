@@ -507,13 +507,14 @@ Zero external dependencies.
 - Stretch: jj and svn implementations
 
 ### Phase 8 — Configuration API
-- Click behavior templates (`.finder`, `.editor`, `.custom`)
+- Per-action click behavior via `.clickBehavior()` modifier
 - Filter options (match target, heuristic, disable)
 - File state and source control view modifiers
 - View modifiers for all escape hatches
 - Custom row content
-- Custom sort, ignore patterns
+- Custom sort, ignore patterns, diminished patterns
 - Three-state visibility (hidden/diminished/visible)
+- Context menu with individually disableable items
 - Multi-select mode
 
 ### Phase 9 — Edge cases and polish
@@ -537,9 +538,9 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 
 ### Context Menu
 
-- **Default items**: New Folder, New File, Rename, Trash, Reveal in Finder, Copy Path, Copy Relative Path. Should "Duplicate" be a default?
+- Should "Duplicate" be a default item?
 - **File vs folder menus**: Should the context menu differ? Folders might get "New File Inside" and "New Folder Inside", files might get "Open With...".
-- **Custom item composition**: Do custom items from `.contextMenu` append to the defaults, prepend, or replace? Is there a way to remove specific default items?
+- **Custom item composition**: Do custom items from `.contextMenu` append to the defaults, prepend, or replace?
 
 ### Accessibility
 
@@ -556,28 +557,11 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 ## Open Questions
 
 - **Source control refresh strategy**: Full `git status` on every filesystem event vs. incremental parsing of changed paths. Needs benchmarking on large repos.
-- **Folder rollup depth**: Should folder source control badges reflect all descendants or only immediate children? All descendants is more useful but more expensive.
 - **`.standard` color palette**: The `.standard` preset maps statuses to SwiftUI's built-in semantic colors, which automatically adapt to light and dark mode with no custom asset catalogs needed. Proposed mapping: modified → `.orange`, added → `.green`, untracked → `.green`, deleted → `.red`, conflict → `.red`, renamed → `.blue`, submodule → `.secondary`, typechange → `.secondary`. Needs validation in practice — do these provide enough visual distinction from each other, especially added vs. untracked (both green)?
 
 ## Development Notes
 
-- **Start with Phase 1 and don't skip ahead.** Get `List(children:)` rendering a real directory before touching interactivity. This will surface early whether SwiftUI's built-in tree performance is sufficient or whether `OutlineGroup` (or something else) is needed.
-- **Test against a Rails app and a Node project with `node_modules/` from day one.** These are the two stress tests that expose performance problems immediately — deep nesting, thousands of files, and directories that should be hidden by default.
-- **Include a demo app in the repo** — a minimal macOS app with `NavigationSplitView` + `FileTree` pointed at a configurable directory. Essential for manual testing throughout development. Keep it in an `Example/` directory alongside the package.
+- **Test against a Rails app and a Node project with `node_modules/`** — deep nesting, thousands of files, and directories that should be hidden by default.
+- **Include a demo app in the repo** — a minimal macOS app with `NavigationSplitView` + `FileTree` pointed at a configurable directory. Keep it in an `Example/` directory alongside the package.
 - **Pure SwiftUI, no AppKit.** Do not `import AppKit`. The entire point of this package is to provide a native SwiftUI file tree without falling back to `NSOutlineView`. If `List(children:)` proves insufficient, explore `OutlineGroup` and `DisclosureGroup` before reaching for AppKit.
 - **Minimum deployment target:** macOS 26.4, Swift 6.3.
-
-## TODO
-
-- [x] Remove `.finder`, `.editor`, and `.custom` named click behavior templates
-- [x] Lift individual click behavior options directly onto `.clickBehavior` modifier
-- [x] Update behavior comparison table to reflect single unified set of defaults (single-click opens, etc.)
-- [x] Clarify that the default models sidebar-style file trees (List/Detail pattern), not Finder icon-view
-- [x] Decide which options `.clickBehavior` exposes directly (rename-on-click being the main axis of variation)
-- [x] Make three-state visibility (visible/diminished/hidden) pattern-based and independent from git ignore
-- [x] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
-- [x] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
-- [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
-- [x] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
-- [x] Multi-level undo stack for rename and move operations
-- [x] Context menu enabled by default with all standard items; each item individually disableable by host app
