@@ -30,10 +30,10 @@ Inspired by Rails' convention over configuration. The 80% use case (document-bas
 
 These all work out of the box with no configuration:
 
-- **Single-click** selects a file or folder
+- **Single-click** opens a file / selects a folder
 - **Single-click label on already-selected item** enters inline rename mode
 - **Double-click** opens a file in the host app / expands or collapses a folder
-- **Enter key** toggles rename mode — enters rename when selected, confirms and saves when renaming
+- **Enter key** toggles rename mode — enters rename when selected, saves when renaming
 - **Escape key** exits rename mode, discards changes
 - **Disclosure triangles** expand/collapse folders (independent of click behavior)
 - **Right-click** context menu on files and folders: new folder, new file, rename, trash, reveal in Finder, copy path, copy relative path
@@ -41,7 +41,7 @@ These all work out of the box with no configuration:
 - **Folders sorted first**, then alphabetical
 - **Icons inferred from UTType** automatically
 - **File watching** keeps tree in sync with disk changes
-- **Lazy loading** with 1-2 levels prefetched ahead for responsiveness
+- **Lazy loading** with budget-based breadth-first prefetch (default 500 items)
 - **Single selection** mode
 
 ### Default Hidden Patterns
@@ -105,7 +105,7 @@ The tree has three mutually exclusive interaction modes. Each redefines what Ent
 | Mode | Enter | Escape |
 |------|-------|--------|
 | **Normal** | Enter rename mode | — |
-| **Rename** | Confirm rename, exit to normal | Discard changes, exit to normal |
+| **Rename** | Save rename, exit to normal | Discard changes, exit to normal |
 | **Filter** | Open selected result, exit to normal | Clear filter, exit to normal |
 
 Clicking into the filter field enters filter mode. The tree filters live as the user types. Up/down arrow keys move selection through the filtered results. The topmost result is selected by default as results narrow.
@@ -356,7 +356,7 @@ A folder shows a status indicator if any of its descendants have uncommitted cha
 
 - Source control status is refreshed on file system change events (piggybacks on the existing `FileSystemWatcher`)
 - Status queries run on the `FileSystemActor` to avoid blocking the UI
-- Results are cached and incrementally updated — not a full `git status` on every change
+- Status is read directly from the `.git` directory via SwiftGitX (libgit2) — no shell/Process needed
 - The source control provider is a protocol (`SourceControlProvider`) so third-party tools can be supported by conforming to it
 - `.auto` detection walks up from the root URL looking for `.git/`, `.jj/`, `.svn/`, etc.
 
@@ -421,7 +421,7 @@ FileTree/
     └── FileTreeTests/
 ```
 
-Zero external dependencies.
+One external dependency: [SwiftGitX](https://github.com/ibrahimcetin/SwiftGitX) (libgit2 wrapper for git status).
 
 ### Key Types
 
@@ -435,7 +435,7 @@ Zero external dependencies.
 
 ### Concurrency Strategy
 
-`FileManager` is synchronous, Swift strict concurrency is not optional. Plan:
+`FileManager` is synchronous, Swift strict concurrency is not optional.
 
 - File enumeration and mutations run on a dedicated actor (`FileSystemActor`)
 - `FileTreeStore` is `@MainActor` (it drives the UI)
