@@ -185,10 +185,7 @@ extension FileTree {
     return copy
   }
 
-  public func filterMatch(
-    target: FilterTarget? = nil,
-    heuristic: FilterHeuristic? = nil
-  ) -> FileTree {
+  public func filterMatch(target: FilterTarget? = nil, heuristic: FilterHeuristic? = nil) -> FileTree {
     var copy = self
     if let target { copy.config.filterTarget = target }
     if let heuristic { copy.config.filterHeuristic = heuristic }
