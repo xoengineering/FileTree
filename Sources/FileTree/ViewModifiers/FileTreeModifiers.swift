@@ -219,10 +219,7 @@ extension FileTree {
     return copy
   }
 
-  public func sourceControl(
-    _ mode: SourceControlMode,
-    style: (() -> SourceControlStyle)? = nil
-  ) -> FileTree {
+  public func sourceControl(_ mode: SourceControlMode, style: (() -> SourceControlStyle)? = nil) -> FileTree {
     var copy = self
     copy.config.sourceControlMode = mode
     if let style { copy.config.sourceControlStyle = style() }
