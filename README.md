@@ -63,7 +63,7 @@ Files and folders can have one of three visibility states:
 ```swift
 FileTree(root: projectURL)
     .ignorePatterns([".git", ".DS_Store", ".build"])  // hidden
-    .diminishedPatterns([".keep", ".gitkeep"])         // visible but dimmed
+    .diminishedPatterns([".keep", ".gitkeep"])        // visible but dimmed
 ```
 
 ### Click Behavior
@@ -372,7 +372,7 @@ FileTree(root: projectURL)
     .diminishedPatterns([".keep", ".gitkeep"])
     .hiddenVisibility(.diminished)
     .selection(.multiple)
-    .filter(.enabled)                              // default; .disabled to hide
+    .filter(.enabled)                               // default; .disabled to hide
     .filterMatch(target: .both, heuristic: .fuzzy)  // defaults
     .openFiles(openTabURLs)                         // files open in tabs
     .focusedFile(activeTabURL)                      // currently active tab
