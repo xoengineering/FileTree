@@ -1,7 +1,5 @@
 # Implementation Notes & Questions
 
-Notes from overnight implementation across all 9 phases.
-
 ## Decisions Made
 
 - **`FileTreeNode` is `@MainActor`**: Since it's `@Observable` and drives UI state, I made it `@MainActor` to satisfy Swift 6.3 strict concurrency. All node access happens on the main actor, filesystem work is isolated to `FileSystemActor`.
