@@ -427,7 +427,7 @@ Zero external dependencies.
 
 **`FileTreeNode`** — `@Observable`, `Identifiable`. Represents one file or folder. Holds URL, children (optional, lazy-loaded), expansion state, visibility state, file state (open/focused/modified), and source control status. Conforms to `Transferable` for drag and drop.
 
-**`FileTreeStore`** — `@Observable`. Owns the root node, manages the tree lifecycle, handles filesystem watching, prefetching, and mutation operations (move, rename, trash with undo). Actor-isolated filesystem work to satisfy Swift 6.2 strict concurrency.
+**`FileTreeStore`** — `@Observable`. Owns the root node, manages the tree lifecycle, handles filesystem watching, prefetching, and mutation operations (move, rename, trash with undo). Actor-isolated filesystem work to satisfy Swift strict concurrency.
 
 **`FileSystemWatcher`** — Wraps `DispatchSource.makeFileSystemObjectSource`. Watches expanded directories. Coalesces rapid changes (e.g. `git checkout`) to avoid thrashing the view hierarchy.
 
@@ -435,7 +435,7 @@ Zero external dependencies.
 
 ### Concurrency Strategy
 
-`FileManager` is synchronous, Swift 6.2 strict concurrency is not optional. Plan:
+`FileManager` is synchronous, Swift strict concurrency is not optional. Plan:
 
 - File enumeration and mutations run on a dedicated actor (`FileSystemActor`)
 - `FileTreeStore` is `@MainActor` (it drives the UI)
