@@ -111,15 +111,15 @@ public struct GitSourceControlProvider: SourceControlProvider {
 
   private func mapSingleStatus(_ status: StatusEntry.Status) -> SourceControlStatus? {
     switch status {
-    case .conflicted:                                  return .conflict
-    case .indexModified, .workingTreeModified:          return .modified
-    case .indexNew:                                     return .added
-    case .indexDeleted, .workingTreeDeleted:            return .deleted
-    case .indexRenamed, .workingTreeRenamed:            return .renamed
-    case .workingTreeNew:                               return .untracked
-    case .indexTypeChange, .workingTreeTypeChange:      return .typechange
-    case .ignored:                                      return .ignored
-    case .current, .workingTreeUnreadable:              return nil
+    case .conflicted: return .conflict
+    case .indexModified, .workingTreeModified: return .modified
+    case .indexNew: return .added
+    case .indexDeleted, .workingTreeDeleted: return .deleted
+    case .indexRenamed, .workingTreeRenamed: return .renamed
+    case .workingTreeNew: return .untracked
+    case .indexTypeChange, .workingTreeTypeChange: return .typechange
+    case .ignored: return .ignored
+    case .current, .workingTreeUnreadable: return nil
     }
   }
 }
