@@ -15,6 +15,7 @@ public final class FileTreeStore {
   public var modifiedFiles: Set<URL> = []
   public var sourceControlStatuses: [URL: SourceControlStatus] = [:]
   public var sourceControlMode: SourceControlMode = .disabled
+  public var undoManager: UndoManager?
   private var sourceControlProvider: (any SourceControlProvider)?
   private let fileSystemActor = FileSystemActor()
   private var watchers: [URL: FileSystemWatcher] = [:]
@@ -221,9 +222,18 @@ public final class FileTreeStore {
   }
 
   public func renameNode(_ node: FileTreeNode, to newName: String) async throws {
+    let oldName = node.name
     let newURL = node.url.deletingLastPathComponent().appending(path: newName)
     try await fileSystemActor.moveItem(from: node.url, to: newURL)
     node.updateAfterRename(url: newURL, name: newName)
+
+    undoManager?.registerUndo(withTarget: self) { [weak self] _ in
+      guard let self else { return }
+      Task { @MainActor in
+        try? await self.renameNode(node, to: oldName)
+      }
+    }
+    undoManager?.setActionName("Rename")
   }
 
   public func createFile(in parent: FileTreeNode, name: String) async throws {
@@ -244,11 +254,22 @@ public final class FileTreeStore {
 
   public func moveNode(_ node: FileTreeNode, into destination: FileTreeNode) async throws {
     guard DropValidation.canDrop(node.url, onto: destination) else { return }
+    let originalParent = findParent(of: node, in: rootNode)
     let newURL = destination.url.appending(path: node.name)
     try await fileSystemActor.moveItem(from: node.url, to: newURL)
     removeNodeFromParent(node)
     node.updateAfterRename(url: newURL, name: node.name)
     insertNodeSorted(node, into: destination)
+
+    if let originalParent {
+      undoManager?.registerUndo(withTarget: self) { [weak self] _ in
+        guard let self else { return }
+        Task { @MainActor in
+          try? await self.moveNode(node, into: originalParent)
+        }
+      }
+      undoManager?.setActionName("Move")
+    }
   }
 
   // MARK: - Watching

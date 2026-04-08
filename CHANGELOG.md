@@ -14,6 +14,7 @@
 ### Phase 2 — Interactivity
 - Selection state (`selectedNode`) with `select()`/`deselect()`.
 - File mutations: `trashNode()`, `renameNode()`, `createFile()`, `createFolder()`.
+- Multi-level undo for rename and move operations via `UndoManager` (wired from SwiftUI environment).
 - Right-click context menu: new folder, new file, rename, trash, reveal in Finder, copy path, copy relative path.
 - `ContextMenuConfiguration` — each default menu item individually disableable by host app.
 

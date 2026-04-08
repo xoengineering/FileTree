@@ -4,6 +4,7 @@ import SwiftUI
 public struct FileTree: View {
   @State private var store: FileTreeStore
   @Environment(\.fileTreeConfiguration) private var config
+  @Environment(\.undoManager) private var undoManager
 
   public init(root: URL) {
     self._store = State(initialValue: FileTreeStore(root: root))
@@ -58,6 +59,7 @@ public struct FileTree: View {
   }
 
   private func applyConfiguration() {
+    store.undoManager = undoManager
     store.filterHeuristic = config.filterHeuristic
     store.filterTarget = config.filterTarget
     if config.sourceControlMode != store.sourceControlMode {

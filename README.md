@@ -579,5 +579,5 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 - [x] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status
 - [ ] Redesign filter results as flat list with relative path context (not nested tree) — needs hands-on validation
 - [x] Change "Delete" to "Trash" throughout (move to Trash, not permanent delete)
-- [ ] Multi-level undo stack for rename and move operations
+- [x] Multi-level undo stack for rename and move operations
 - [x] Context menu enabled by default with all standard items; each item individually disableable by host app
