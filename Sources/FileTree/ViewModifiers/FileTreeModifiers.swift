@@ -135,7 +135,7 @@ public struct FileTreeConfiguration: Sendable {
   public var hiddenVisibility: HiddenVisibility = .hidden
   public var ignorePatterns: Set<String> = FileTreeDefaults.ignorePatterns
   public var selection: SelectionMode = .single
-  public var sourceControlMode: SourceControlMode = .disabled
+  public var sourceControlMode: SourceControlMode = .auto
   public var sourceControlStyle: SourceControlStyle = SourceControlStyle()
   public var callbacks: FileTreeCallbacks = FileTreeCallbacks()
   public var contextMenu: ContextMenuConfiguration = ContextMenuConfiguration()

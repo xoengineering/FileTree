@@ -161,13 +161,13 @@ These compose — a file can be open, focused, and modified simultaneously. When
 
 ### Source Control Status
 
-FileTree can optionally detect and display source control status for files and folders. Disabled by default — opt in with:
+FileTree detects and displays source control status for files and folders. Enabled by default with auto-detection — opt out with:
 
 ```swift
 FileTree(root: projectURL)
-    .sourceControl(.auto)     // auto-detect .git, .jj, .svn, etc.
+    .sourceControl(.auto)     // default — auto-detect .git, .jj, .svn, etc.
     .sourceControl(.git)      // explicitly use git
-    .sourceControl(.disabled) // default — no source control awareness
+    .sourceControl(.disabled) // no source control awareness
 ```
 
 When enabled, FileTree runs the equivalent of `git status` (or the appropriate source control command) and annotates files and folders in the tree.

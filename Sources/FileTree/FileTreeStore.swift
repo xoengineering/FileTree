@@ -14,7 +14,7 @@ public final class FileTreeStore {
   public var focusedFile: URL?
   public var modifiedFiles: Set<URL> = []
   public var sourceControlStatuses: [URL: SourceControlStatus] = [:]
-  public var sourceControlMode: SourceControlMode = .disabled
+  public var sourceControlMode: SourceControlMode = .auto
   public var undoManager: UndoManager?
   private var sourceControlProvider: (any SourceControlProvider)?
   private let fileSystemActor = FileSystemActor()
