@@ -10,7 +10,7 @@
 
 - **`localizedStandardCompare` for sort**: Matches Finder's natural sort order. Cross-platform compatible.
 
-- **AppKit usage scoped with `#if canImport(AppKit)`**: Context menu's "Reveal in Finder" and "Copy Path" use `NSWorkspace`/`NSPasteboard`. These are gated behind `canImport(AppKit)` so iPadOS builds will compile — they just won't show those menu items.
+- **AppKit usage scoped with `#if os(macOS)`**: Context menu's "Reveal in Finder", "Copy Path", and "Copy Relative Path" use `NSWorkspace`/`NSPasteboard`. These are macOS-only concepts (no file paths or Finder on iPadOS), gated with `#if os(macOS)` so they simply don't exist on other platforms.
 
 - **`Transferable` via `ProxyRepresentation`**: Used `MainActor.assumeIsolated` in the transfer closure since `FileTreeNode` properties are main-actor isolated. This works because SwiftUI drag operations happen on the main thread.
 
