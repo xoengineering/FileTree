@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 // MainActor.assumeIsolated is safe here because SwiftUI drag operations
-// run on the main thread, and FileTreeNode properties are main-actor isolated.
+// run on the main thread, and FileTreeNode properties are isolated to the main actor.
 extension FileTreeNode: Transferable {
   nonisolated public static var transferRepresentation: some TransferRepresentation {
     ProxyRepresentation { (node: FileTreeNode) in
