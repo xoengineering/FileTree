@@ -6,7 +6,7 @@
 
 - **`List(children:)` over `OutlineGroup`**: Started with `List(children:)` as the README suggested. Works well. If performance issues arise with large trees, `OutlineGroup` or `DisclosureGroup` are the next options.
 
-- **Prefetch depth of 2**: `loadTree(from:depth:)` loads 2 levels on appear. Deeper folders show no disclosure triangle until explicitly loaded via `toggleExpansion()`.
+- **Budget-based breadth-first prefetch**: `prefetch(from:budget:)` loads level by level until total item count exceeds the budget (default 500). Small projects get fully prefetched regardless of depth; large projects stop early and lazy-load on expand.
 
 - **`localizedStandardCompare` for sort**: Matches Finder's natural sort order. Cross-platform compatible.
 

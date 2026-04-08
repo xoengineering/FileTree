@@ -51,6 +51,34 @@ public final class FileTreeStore {
     }
   }
 
+  /// Breadth-first prefetch: loads level by level until the total item count
+  /// exceeds the budget. Small projects get fully prefetched; large projects
+  /// stop early and lazy-load on user expand.
+  public func prefetch(from node: FileTreeNode, budget: Int) async {
+    await loadChildren(of: node)
+    startWatching(node)
+
+    var totalLoaded = node.children?.count ?? 0
+    var currentLevel = node.children?.filter(\.isFolder) ?? []
+
+    while !currentLevel.isEmpty && totalLoaded < budget {
+      var nextLevel: [FileTreeNode] = []
+
+      for folder in currentLevel {
+        guard totalLoaded < budget else { break }
+        await loadChildren(of: folder)
+        startWatching(folder)
+
+        let childCount = folder.children?.count ?? 0
+        totalLoaded += childCount
+        let childFolders = folder.children?.filter(\.isFolder) ?? []
+        nextLevel.append(contentsOf: childFolders)
+      }
+
+      currentLevel = nextLevel
+    }
+  }
+
   public func toggleExpansion(of node: FileTreeNode) async {
     guard node.isFolder else { return }
     node.isExpanded.toggle()

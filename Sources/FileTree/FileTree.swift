@@ -51,7 +51,7 @@ public struct FileTree: View {
     }
     .task {
       applyConfiguration()
-      await store.loadTree(from: store.rootNode, depth: 2)
+      await store.prefetch(from: store.rootNode, budget: config.prefetchBudget)
       if store.sourceControlMode != .disabled {
         await store.refreshSourceControl()
       }

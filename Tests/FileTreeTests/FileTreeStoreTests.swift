@@ -97,6 +97,63 @@ struct FileTreeStoreTests {
     #expect(utils?.children?.isEmpty == true)
   }
 
+  // MARK: - Prefetch with budget
+
+  private static let deepFixture = URL(filePath: #filePath)
+    .deletingLastPathComponent()  // FileTreeTests/
+    .deletingLastPathComponent()  // Tests/
+    .appending(path: "Fixtures/DeepProject")
+
+  private static let wideFixture = URL(filePath: #filePath)
+    .deletingLastPathComponent()  // FileTreeTests/
+    .deletingLastPathComponent()  // Tests/
+    .appending(path: "Fixtures/WideProject")
+
+  @Test func prefetchLoadsAllLevelsWithinBudget() async throws {
+    // DeepProject: 9 items across 5 levels — budget of 500 covers everything
+    let store = FileTreeStore(root: Self.deepFixture)
+    await store.prefetch(from: store.rootNode, budget: 500)
+
+    // All 5 levels should be loaded
+    let src = store.rootNode.children?.first { $0.name == "src" }
+    let models = src?.children?.first { $0.name == "models" }
+    let concerns = models?.children?.first { $0.name == "concerns" }
+    let validations = concerns?.children?.first { $0.name == "validations" }
+    let presence = validations?.children?.first { $0.name == "presence.swift" }
+    #expect(presence != nil)
+  }
+
+  @Test func prefetchStopsWhenBudgetExhausted() async throws {
+    // WideProject: 9 items at level 1 (6 folders + 3 files).
+    // Budget of 5 — not enough to finish level 1, so level 2 stays unloaded.
+    let store = FileTreeStore(root: Self.wideFixture)
+    await store.prefetch(from: store.rootNode, budget: 5)
+
+    // Level 1 loaded
+    let models = store.rootNode.children?.first { $0.name == "models" }
+    #expect(models != nil)
+
+    // Level 2 not loaded — budget exhausted at level 1
+    #expect(models?.children?.isEmpty == true)
+  }
+
+  @Test func prefetchIsBreadthFirst() async throws {
+    // WideProject: 9 items at level 1, 6 items at level 2.
+    // Budget of 20 — enough for both levels.
+    // Verify all level-1 folders get their children before any deeper loading.
+    let store = FileTreeStore(root: Self.wideFixture)
+    await store.prefetch(from: store.rootNode, budget: 20)
+
+    let controllers = store.rootNode.children?.first { $0.name == "controllers" }
+    let models = store.rootNode.children?.first { $0.name == "models" }
+    let views = store.rootNode.children?.first { $0.name == "views" }
+
+    // All level-1 folders have their children loaded (breadth-first)
+    #expect(controllers?.children?.isEmpty == false)
+    #expect(models?.children?.isEmpty == false)
+    #expect(views?.children?.isEmpty == false)
+  }
+
   @Test func selectionStartsNil() {
     let store = FileTreeStore(root: Self.fixtureRoot)
 
