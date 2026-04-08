@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Click behavior
 
-public enum ClickAction: Sendable {
+public enum ClickAction: Sendable, Equatable {
   case expandCollapse
   case noop
   case open
@@ -10,48 +10,28 @@ public enum ClickAction: Sendable {
   case select
 }
 
-public struct ClickBehavior: Sendable {
-  public let fileSingleClick: ClickAction
-  public let folderSingleClick: ClickAction
-  public let fileDoubleClick: ClickAction
-  public let folderDoubleClick: ClickAction
-  public let selectedLabelClick: ClickAction
-  public let enterKey: ClickAction
+public struct ClickBehavior: Sendable, Equatable {
+  public var fileSingleClick: ClickAction
+  public var folderSingleClick: ClickAction
+  public var fileDoubleClick: ClickAction
+  public var folderDoubleClick: ClickAction
+  public var selectedLabelClick: ClickAction
+  public var enterKey: ClickAction
 
-  public static let finder = ClickBehavior(
-    fileSingleClick: .select,
-    folderSingleClick: .select,
-    fileDoubleClick: .open,
-    folderDoubleClick: .expandCollapse,
-    selectedLabelClick: .rename,
-    enterKey: .rename
-  )
-
-  public static let editor = ClickBehavior(
-    fileSingleClick: .open,
-    folderSingleClick: .expandCollapse,
-    fileDoubleClick: .open,
-    folderDoubleClick: .expandCollapse,
-    selectedLabelClick: .noop,
-    enterKey: .rename
-  )
-
-  public static func custom(
-    fileSingleClick: ClickAction = .select,
+  public init(
+    fileSingleClick: ClickAction = .open,
     folderSingleClick: ClickAction = .select,
     fileDoubleClick: ClickAction = .open,
     folderDoubleClick: ClickAction = .expandCollapse,
     selectedLabelClick: ClickAction = .rename,
     enterKey: ClickAction = .rename
-  ) -> ClickBehavior {
-    ClickBehavior(
-      fileSingleClick: fileSingleClick,
-      folderSingleClick: folderSingleClick,
-      fileDoubleClick: fileDoubleClick,
-      folderDoubleClick: folderDoubleClick,
-      selectedLabelClick: selectedLabelClick,
-      enterKey: enterKey
-    )
+  ) {
+    self.fileSingleClick = fileSingleClick
+    self.folderSingleClick = folderSingleClick
+    self.fileDoubleClick = fileDoubleClick
+    self.folderDoubleClick = folderDoubleClick
+    self.selectedLabelClick = selectedLabelClick
+    self.enterKey = enterKey
   }
 }
 
@@ -133,7 +113,7 @@ public struct FileTreeCallbacks: Sendable {
 // MARK: - Configuration
 
 public struct FileTreeConfiguration: Sendable {
-  public var clickBehavior: ClickBehavior = .finder
+  public var clickBehavior: ClickBehavior = ClickBehavior()
   public var filter: FilterEnabled = .enabled
   public var filterTarget: FilterTarget = .both
   public var filterHeuristic: FilterHeuristic = .fuzzy
@@ -163,9 +143,21 @@ extension EnvironmentValues {
 // MARK: - View modifiers
 
 extension View {
-  public func clickBehavior(_ behavior: ClickBehavior) -> some View {
+  public func clickBehavior(
+    fileSingleClick: ClickAction? = nil,
+    folderSingleClick: ClickAction? = nil,
+    fileDoubleClick: ClickAction? = nil,
+    folderDoubleClick: ClickAction? = nil,
+    selectedLabelClick: ClickAction? = nil,
+    enterKey: ClickAction? = nil
+  ) -> some View {
     transformEnvironment(\.fileTreeConfiguration) { config in
-      config.clickBehavior = behavior
+      if let fileSingleClick { config.clickBehavior.fileSingleClick = fileSingleClick }
+      if let folderSingleClick { config.clickBehavior.folderSingleClick = folderSingleClick }
+      if let fileDoubleClick { config.clickBehavior.fileDoubleClick = fileDoubleClick }
+      if let folderDoubleClick { config.clickBehavior.folderDoubleClick = folderDoubleClick }
+      if let selectedLabelClick { config.clickBehavior.selectedLabelClick = selectedLabelClick }
+      if let enterKey { config.clickBehavior.enterKey = enterKey }
     }
   }
 

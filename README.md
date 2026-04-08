@@ -58,67 +58,33 @@ Files matching ignore patterns have three states:
 | **Diminished** | Shown with reduced opacity |
 | **Visible** | Shown normally |
 
-### Click Behavior Templates
+### Click Behavior
 
-FileTree ships with two named click behavior templates and a fully custom escape hatch. The default is `.finder`.
+The default click behavior models sidebar-style file trees (the List/Detail pattern) used by Finder's sidebar, Xcode, TextMate, Mail, Photos, Safari bookmarks, Final Cut Pro, and most Mac apps with a file tree.
 
-Each row in the tree has three distinct hit zones: the **icon**, the **label** (filename text), and the **row frame** (full background area). In most templates, icon and row frame behave identically — the label is the special case because clicking it on an already-selected item can trigger inline rename.
+Each row in the tree has three distinct hit zones: the **icon**, the **label** (filename text), and the **row frame** (full background area). Icon and row frame behave identically — the label is the special case because clicking it on an already-selected item can trigger inline rename.
 
-```swift
-FileTree(root: projectURL)
-    .clickBehavior(.finder)   // default
-```
+| Action | Default |
+|--------|---------|
+| Single-click file | Open |
+| Single-click folder | Select |
+| Double-click file | Open |
+| Double-click folder | Expand/collapse |
+| Click label (already selected) | Enter rename |
+| Enter key (selected) | Enter rename |
+| Enter key (renaming) | Save rename |
+| Escape (renaming) | Discard rename |
 
-#### `.finder` (default)
+Disclosure triangles always expand/collapse regardless of click behavior settings.
 
-Matches native macOS app conventions used by Finder, Xcode, TextMate, Mail, Photos, Safari bookmarks, Final Cut Pro, and most AppKit-based Mac apps.
-
-Single-click selects. Double-click opens. Clicking the label of an already-selected item enters inline rename mode. Enter key toggles rename (enters rename when selected, confirms and saves when renaming). Escape discards rename changes.
-
-This is the right default for most Mac apps, especially document-based apps with tabbed editors.
-
-#### `.editor`
-
-Matches the pattern used by cross-platform code editors like Zed and VS Code, as well as some media apps like GarageBand, Logic Pro, and Music.
-
-Single-click immediately opens the file in the host app — there's no separate "select then open" step. Single-clicking a folder expands or collapses it. Both single-click and double-click trigger callbacks (`onFileOpen`), so the host app can distinguish between them if needed (e.g., for preview-then-pin tab behavior). Inline rename via label click is disabled to avoid accidental renames when rapidly clicking through files. Rename is still available via Enter key and context menu.
-
-This template prioritizes speed of navigation over explicit selection. It works well when browsing files is the primary interaction and batch selection isn't needed.
-
-#### Behavior comparison
-
-| Action | `.finder` (default) | `.editor` |
-|--------|-------------------|-----------|
-| Single-click file | Select | Open |
-| Single-click folder | Select | Expand/collapse |
-| Double-click file | Open | Open |
-| Double-click folder | Expand/collapse | Expand/collapse |
-| Click label (already selected) | Enter rename | No-op |
-| Enter key (selected) | Enter rename | Enter rename |
-| Enter key (renaming) | Confirm rename | Confirm rename |
-| Escape (renaming) | Discard rename | Discard rename |
-
-All templates share the same behavior for: disclosure triangles (always expand/collapse), right-click context menus, drag and drop, and Cmd+Z undo.
-
-#### `.custom`
-
-For full per-action control when none of the named templates fit:
+Override any individual action via `.clickBehavior()`:
 
 ```swift
 FileTree(root: projectURL)
-    .clickBehavior(
-        .custom(
-            fileSingleClick: .select,
-            folderSingleClick: .select,
-            fileDoubleClick: .open,
-            folderDoubleClick: .expandCollapse,
-            selectedLabelClick: .rename,
-            enterKey: .rename
-        )
-    )
+    .clickBehavior(selectedLabelClick: .noop)  // disable rename-on-click
 ```
 
-Each parameter accepts an action enum (`.select`, `.open`, `.expandCollapse`, `.rename`, `.noop`). This lets you mix and match behaviors from different templates or define entirely novel interaction patterns.
+Each parameter accepts a `ClickAction`: `.select`, `.open`, `.expandCollapse`, `.rename`, `.noop`. Only specify the actions you want to change — unspecified actions keep their defaults.
 
 ### Filter Field
 
@@ -392,7 +358,7 @@ Override any default when you need to:
 
 ```swift
 FileTree(root: projectURL)
-    .clickBehavior(.editor)
+    .clickBehavior(selectedLabelClick: .noop)     // disable rename-on-click
     .sort(by: myComparator)
     .ignorePatterns([".env", "node_modules/"])
     .hiddenVisibility(.diminished)
@@ -593,11 +559,11 @@ These areas are acknowledged but not yet fully designed. They should be specced 
 
 ## TODO
 
-- [ ] Remove `.finder`, `.editor`, and `.custom` named click behavior templates
-- [ ] Lift individual click behavior options directly onto `.clickBehavior` modifier
-- [ ] Update behavior comparison table to reflect single unified set of defaults (single-click opens, etc.)
-- [ ] Clarify that the default models sidebar-style file trees (List/Detail pattern), not Finder icon-view
-- [ ] Decide which options `.clickBehavior` exposes directly (rename-on-click being the main axis of variation)
+- [x] Remove `.finder`, `.editor`, and `.custom` named click behavior templates
+- [x] Lift individual click behavior options directly onto `.clickBehavior` modifier
+- [x] Update behavior comparison table to reflect single unified set of defaults (single-click opens, etc.)
+- [x] Clarify that the default models sidebar-style file trees (List/Detail pattern), not Finder icon-view
+- [x] Decide which options `.clickBehavior` exposes directly (rename-on-click being the main axis of variation)
 - [ ] Make three-state visibility (visible/diminished/hidden) pattern-based and independent from git ignore
 - [ ] Add `.diminishedPatterns(...)` as its own modifier alongside `.ignorePatterns(...)`
 - [ ] Clarify that `.ignorePatterns` = hidden, `.diminishedPatterns` = visible but dimmed, and these are orthogonal to source control status

@@ -46,9 +46,10 @@
 
 ### Phase 8 — Configuration API
 - SwiftUI environment-based configuration via `FileTreeConfiguration`.
-- View modifiers: `.clickBehavior()`, `.filter()`, `.filterMatch()`, `.hiddenVisibility()`, `.ignorePatterns()`, `.selection()`, `.sourceControl()`.
+- View modifiers: `.clickBehavior()`, `.diminishedPatterns()`, `.filter()`, `.filterMatch()`, `.hiddenVisibility()`, `.ignorePatterns()`, `.selection()`, `.sourceControl()`.
 - Callback modifiers: `.onFileSelect()`, `.onFileOpen()`, `.onFileTrash()`, `.onFileRename()`, `.onFileMove()`.
-- `ClickBehavior` templates: `.finder` (default), `.editor`, `.custom(...)`.
+- `ClickBehavior` with per-action defaults and `ClickAction` enum; no named templates.
+- `.clickBehavior()` view modifier accepts individual action overrides.
 - `SourceControlStyle` builder: `.badges()`, `.badgeColors()`, `.labelColors()`.
 - File state convenience modifiers: `.openFiles()`, `.focusedFile()`, `.modifiedFiles()`.
 
