@@ -28,17 +28,17 @@ struct FileTreeContextMenu: View {
   var body: some View {
     if node.isFolder {
       if menuConfiguration.newFolder {
-        Button("New Folder") {
-          Task {
-            try? await store.createFolder(in: node, name: "New Folder")
-          }
+        Button {
+          Task { try? await store.createFolder(in: node, name: "New Folder") }
+        } label: {
+          Label("New Folder", systemImage: "folder.badge.plus")
         }
       }
       if menuConfiguration.newFile {
-        Button("New File") {
-          Task {
-            try? await store.createFile(in: node, name: "Untitled")
-          }
+        Button {
+          Task { try? await store.createFile(in: node, name: "Untitled") }
+        } label: {
+          Label("New File", systemImage: "doc.badge.plus")
         }
       }
       if menuConfiguration.newFolder || menuConfiguration.newFile {
@@ -47,16 +47,18 @@ struct FileTreeContextMenu: View {
     }
 
     if menuConfiguration.rename {
-      Button("Rename") {
+      Button {
         onRenameRequest()
+      } label: {
+        Label("Rename", systemImage: "pencil")
       }
     }
 
     if menuConfiguration.trash {
-      Button("Move to Trash", role: .destructive) {
-        Task {
-          try? await store.trashNode(node)
-        }
+      Button(role: .destructive) {
+        Task { try? await store.trashNode(node) }
+      } label: {
+        Label("Move to Trash", systemImage: "trash")
       }
     }
 
@@ -67,26 +69,32 @@ struct FileTreeContextMenu: View {
     // macOS-only: Finder and file paths don't exist on iPadOS.
     #if os(macOS)
       if menuConfiguration.revealInFinder {
-        Button("Show in Finder") {
+        Button {
           NSWorkspace.shared.activateFileViewerSelecting([node.url])
+        } label: {
+          Label("Show in Finder", systemImage: "finder")
         }
       }
 
       if menuConfiguration.copyPath {
-        Button("Copy Path") {
+        Button {
           NSPasteboard.general.clearContents()
           NSPasteboard.general.setString(node.url.path(), forType: .string)
+        } label: {
+          Label("Copy Path", systemImage: "doc.on.clipboard")
         }
       }
 
       if menuConfiguration.copyRelativePath {
-        Button("Copy Relative Path") {
+        Button {
           let relativePath = node.url.path().replacingOccurrences(
             of: store.rootNode.url.path() + "/",
             with: ""
           )
           NSPasteboard.general.clearContents()
           NSPasteboard.general.setString(relativePath, forType: .string)
+        } label: {
+          Label("Copy Relative Path", systemImage: "doc.on.clipboard.fill")
         }
       }
     #endif
