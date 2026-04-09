@@ -3,6 +3,7 @@ excluded:
   - Example/.build
 
 disabled_rules:
+  - todo
   - trailing_comma
 
 type_body_length:
@@ -12,3 +13,7 @@ type_body_length:
 cyclomatic_complexity:
   warning: 15
   error: 20
+
+file_length:
+  warning: 500
+  error: 700

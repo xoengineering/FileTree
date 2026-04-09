@@ -136,7 +136,7 @@ public struct FileTreeConfiguration: Sendable {
   public var filterHeuristic: FilterHeuristic = .fuzzy
   public var hiddenVisibility: HiddenVisibility = .hidden
   public var ignorePatterns: Set<String> = FileTreeDefaults.ignorePatterns
-  public var prefetchBudget: Int = 500
+  public var prefetchBudget: Int = 50_000
   public var selection: SelectionMode = .single
   public var sourceControlMode: SourceControlMode = .auto
   public var sourceControlStyle: SourceControlStyle = SourceControlStyle()

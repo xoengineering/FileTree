@@ -38,6 +38,7 @@ public final class FileTreeStore {
     } catch {
       node.children = []
     }
+    node.childrenLoaded = true
   }
 
   public func loadTree(from node: FileTreeNode, depth: Int) async {
@@ -51,33 +52,58 @@ public final class FileTreeStore {
     }
   }
 
-  /// Breadth-first prefetch: loads level by level until the total item count
-  /// exceeds the budget. Small projects get fully prefetched; large projects
-  /// stop early and lazy-load on user expand.
   /// Breadth-first prefetch: loads every folder in a level before moving to the
   /// next. Budget is checked between levels, not mid-level — so every started
   /// level completes fully. This ensures siblings are always consistent.
   public func prefetch(from node: FileTreeNode, budget: Int) async {
+    let start = ContinuousClock.now
+
     await loadChildren(of: node)
     startWatching(node)
 
     var totalLoaded = node.children?.count ?? 0
+    var foldersLoaded = 0
     var currentLevel = node.children?.filter(\.isFolder) ?? []
+    var level = 1
+
+    print("[prefetch] Level \(level): \(totalLoaded) items, \(currentLevel.count) folders")
 
     while !currentLevel.isEmpty && totalLoaded < budget {
+      level += 1
       var nextLevel: [FileTreeNode] = []
+      var levelItems = 0
 
       for folder in currentLevel {
         await loadChildren(of: folder)
         startWatching(folder)
+        foldersLoaded += 1
 
         let childCount = folder.children?.count ?? 0
         totalLoaded += childCount
+        levelItems += childCount
         let childFolders = folder.children?.filter(\.isFolder) ?? []
         nextLevel.append(contentsOf: childFolders)
       }
 
+      print(
+        "[prefetch] Level \(level): \(levelItems) items"
+          + " across \(currentLevel.count) folders"
+          + " (running total: \(totalLoaded))"
+      )
       currentLevel = nextLevel
+    }
+
+    let elapsed = ContinuousClock.now - start
+    print(
+      "[prefetch] Done in \(elapsed)."
+        + " \(totalLoaded) items, \(foldersLoaded) folders loaded,"
+        + " \(level) levels deep. Budget: \(budget)"
+    )
+    if !currentLevel.isEmpty {
+      print(
+        "[prefetch] Stopped early"
+          + " — \(currentLevel.count) folders at level \(level + 1) not loaded"
+      )
     }
   }
 

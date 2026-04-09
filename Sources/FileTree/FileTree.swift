@@ -43,7 +43,7 @@ public struct FileTree: View {
           // This handles folders beyond the prefetch budget.
           // Dispatched to the next run loop iteration to avoid mutating the
           // NSTableView data source during a layout pass.
-          if node.isFolder && node.children?.isEmpty == true {
+          if node.isFolder && !node.childrenLoaded {
             DispatchQueue.main.async {
               Task { await store.loadChildren(of: node) }
             }

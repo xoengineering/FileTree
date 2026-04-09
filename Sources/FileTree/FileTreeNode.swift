@@ -14,6 +14,7 @@ public final class FileTreeNode: @MainActor Identifiable {
   public let isSymlink: Bool
   public var isExpanded: Bool = false
   public var children: [FileTreeNode]?
+  public var childrenLoaded: Bool = false
 
   public var systemImage: String {
     if isSymlink { return isFolder ? "folder.badge.plus" : "link" }
