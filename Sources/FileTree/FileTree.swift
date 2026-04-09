@@ -38,6 +38,13 @@ public struct FileTree: View {
           isModified: store.isModified(node)
         )
         .contentShape(Rectangle())
+        .onAppear {
+          // When List(children:) reveals a folder, load its children if not yet fetched.
+          // This handles folders beyond the prefetch budget.
+          if node.isFolder && node.children?.isEmpty == true {
+            Task { await store.loadChildren(of: node) }
+          }
+        }
         .onTapGesture {
           store.select(node)
           config.callbacks.onFileSelect?(node.url)
