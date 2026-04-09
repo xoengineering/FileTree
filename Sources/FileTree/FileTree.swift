@@ -41,8 +41,12 @@ public struct FileTree: View {
         .onAppear {
           // When List(children:) reveals a folder, load its children if not yet fetched.
           // This handles folders beyond the prefetch budget.
+          // Dispatched to the next run loop iteration to avoid mutating the
+          // NSTableView data source during a layout pass.
           if node.isFolder && node.children?.isEmpty == true {
-            Task { await store.loadChildren(of: node) }
+            DispatchQueue.main.async {
+              Task { await store.loadChildren(of: node) }
+            }
           }
         }
         .onTapGesture {
