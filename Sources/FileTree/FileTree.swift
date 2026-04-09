@@ -3,6 +3,7 @@ import SwiftUI
 /// A convention-over-configuration file tree sidebar for macOS apps.
 public struct FileTree: View {
   @State private var store: FileTreeStore
+  @State private var loaded = false
   @Environment(\.undoManager) private var undoManager
   var config = FileTreeConfiguration()
 
@@ -27,39 +28,18 @@ public struct FileTree: View {
         )
       }
 
-      // List(children:) over OutlineGroup — works well, revisit if performance
-      // issues arise with large trees (OutlineGroup or DisclosureGroup as fallbacks).
-      List(store.rootNode.children ?? [], children: \.children) { node in
-        FileTreeRow(
-          node: node,
-          isSelected: store.selectedNode === node,
-          isFocused: store.isFocused(node),
-          isOpen: store.isOpen(node),
-          isModified: store.isModified(node)
-        )
-        .contentShape(Rectangle())
-        .onAppear {
-          // When List(children:) reveals a folder, load its children if not yet fetched.
-          // This handles folders beyond the prefetch budget.
-          // Dispatched to the next run loop iteration to avoid mutating the
-          // NSTableView data source during a layout pass.
-          if node.isFolder && !node.childrenLoaded {
-            DispatchQueue.main.async {
-              Task { await store.loadChildren(of: node) }
-            }
-          }
-        }
-        .onTapGesture {
-          store.select(node)
-          config.callbacks.onFileSelect?(node.url)
-        }
-        .contextMenu {
-          FileTreeContextMenu(
-            node: node,
+      if loaded {
+        List {
+          FileTreeDisclosureNode(
+            node: store.rootNode,
             store: store,
-            menuConfiguration: config.contextMenu
+            config: config,
+            initiallyExpanded: true
           )
         }
+      } else {
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
     .task {
@@ -68,6 +48,7 @@ public struct FileTree: View {
       if store.sourceControlMode != .disabled {
         await store.refreshSourceControl()
       }
+      loaded = true
     }
   }
 
@@ -77,6 +58,74 @@ public struct FileTree: View {
     store.filterTarget = config.filterTarget
     if config.sourceControlMode != store.sourceControlMode {
       store.configureSourceControl(config.sourceControlMode)
+    }
+  }
+}
+
+// MARK: - Recursive disclosure node
+
+struct FileTreeDisclosureNode: View {
+  @Bindable var node: FileTreeNode
+  let store: FileTreeStore
+  let config: FileTreeConfiguration
+  var initiallyExpanded: Bool = false
+
+  init(
+    node: FileTreeNode,
+    store: FileTreeStore,
+    config: FileTreeConfiguration,
+    initiallyExpanded: Bool = false
+  ) {
+    self.node = node
+    self.store = store
+    self.config = config
+    self.initiallyExpanded = initiallyExpanded
+    if initiallyExpanded {
+      node.isExpanded = true
+    }
+  }
+
+  var body: some View {
+    if node.isFolder {
+      DisclosureGroup(isExpanded: $node.isExpanded) {
+        ForEach(node.children ?? []) { child in
+          FileTreeDisclosureNode(node: child, store: store, config: config)
+        }
+      } label: {
+        rowContent
+      }
+    } else {
+      rowContent
+    }
+  }
+
+  private var rowContent: some View {
+    FileTreeRow(
+      node: node,
+      isSelected: store.selectedNode === node,
+      isFocused: store.isFocused(node),
+      isOpen: store.isOpen(node),
+      isModified: store.isModified(node)
+    )
+    .contentShape(Rectangle())
+    .onAppear {
+      // Load children for folders beyond the prefetch budget.
+      if node.isFolder && !node.childrenLoaded {
+        DispatchQueue.main.async {
+          Task { await store.loadChildren(of: node) }
+        }
+      }
+    }
+    .onTapGesture {
+      store.select(node)
+      config.callbacks.onFileSelect?(node.url)
+    }
+    .contextMenu {
+      FileTreeContextMenu(
+        node: node,
+        store: store,
+        menuConfiguration: config.contextMenu
+      )
     }
   }
 }
