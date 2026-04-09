@@ -373,6 +373,10 @@ public final class FileTreeStore {
 
   // MARK: - Private
 
+  public func parent(of node: FileTreeNode) -> FileTreeNode? {
+    findParent(of: node, in: rootNode)
+  }
+
   private func findParent(of node: FileTreeNode, in parent: FileTreeNode) -> FileTreeNode? {
     guard let children = parent.children else { return nil }
     if children.contains(where: { $0 === node }) { return parent }

@@ -25,25 +25,29 @@ struct FileTreeContextMenu: View {
     self.onRenameRequest = onRenameRequest
   }
 
+  // For folders, create inside that folder. For files, create as a sibling.
+  private var targetFolder: FileTreeNode {
+    if node.isFolder { return node }
+    return store.parent(of: node) ?? store.rootNode
+  }
+
   var body: some View {
-    if node.isFolder {
-      if menuConfiguration.newFolder {
-        Button {
-          Task { try? await store.createFolder(in: node, name: "New Folder") }
-        } label: {
-          Label("New Folder", systemImage: "folder.badge.plus")
-        }
+    if menuConfiguration.newFolder {
+      Button {
+        Task { try? await store.createFolder(in: targetFolder, name: "New Folder") }
+      } label: {
+        Label("New Folder", systemImage: "folder.badge.plus")
       }
-      if menuConfiguration.newFile {
-        Button {
-          Task { try? await store.createFile(in: node, name: "Untitled") }
-        } label: {
-          Label("New File", systemImage: "doc.badge.plus")
-        }
+    }
+    if menuConfiguration.newFile {
+      Button {
+        Task { try? await store.createFile(in: targetFolder, name: "Untitled") }
+      } label: {
+        Label("New File", systemImage: "doc.badge.plus")
       }
-      if menuConfiguration.newFolder || menuConfiguration.newFile {
-        Divider()
-      }
+    }
+    if menuConfiguration.newFolder || menuConfiguration.newFile {
+      Divider()
     }
 
     if menuConfiguration.rename {
