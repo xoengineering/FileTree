@@ -1,5 +1,6 @@
 excluded:
   - .build
+  - Example/.build
 
 disabled_rules:
   - trailing_comma

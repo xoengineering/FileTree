@@ -18,6 +18,7 @@ struct FileTreeDemoApp: App {
       NavigationSplitView {
         if let rootURL {
           FileTree(root: rootURL)
+            .onFileSelect { url in print("Selected: \(url.lastPathComponent)") }
             .frame(minWidth: 250)
         } else {
           ContentUnavailableView(

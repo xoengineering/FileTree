@@ -125,15 +125,16 @@ struct FileTreeStoreTests {
 
   @Test func prefetchStopsWhenBudgetExhausted() async throws {
     // WideProject: 9 items at level 1 (6 folders + 3 files).
-    // Budget of 5 — not enough to finish level 1, so level 2 stays unloaded.
+    // Budget of 5 — level 1 completes fully (levels never stop mid-way),
+    // but level 2 won't start because the budget was exceeded.
     let store = FileTreeStore(root: Self.wideFixture)
     await store.prefetch(from: store.rootNode, budget: 5)
 
-    // Level 1 loaded
+    // Level 1 fully loaded
     let models = store.rootNode.children?.first { $0.name == "models" }
     #expect(models != nil)
 
-    // Level 2 not loaded — budget exhausted at level 1
+    // Level 2 not started — budget exceeded after level 1
     #expect(models?.children?.isEmpty == true)
   }
 
