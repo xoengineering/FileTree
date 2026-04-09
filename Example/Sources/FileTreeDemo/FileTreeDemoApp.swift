@@ -1,9 +1,17 @@
+import AppKit
 import FileTree
 import SwiftUI
 
 @main
 struct FileTreeDemoApp: App {
   @State private var rootURL: URL?
+
+  // Swift package executables don't get a Dock icon or menu bar by default.
+  // This forces the app to behave like a regular macOS app.
+  init() {
+    NSApplication.shared.setActivationPolicy(.regular)
+    NSApplication.shared.activate()
+  }
 
   var body: some Scene {
     WindowGroup {
