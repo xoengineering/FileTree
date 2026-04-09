@@ -5,11 +5,16 @@ import SwiftUI
 @main
 struct FileTreeDemoApp: App {
   // TODO: remove hardcoded path after iteration is done
-  @State private var rootURL: URL? = URL(filePath: #filePath)
-    .deletingLastPathComponent()  // FileTreeDemo/
-    .deletingLastPathComponent()  // Sources/
-    .deletingLastPathComponent()  // Example/
-    .appending(path: "Example/SampleRailsApp")
+  @State private var rootURL: URL? = {
+    let url = URL(filePath: #filePath)
+      .deletingLastPathComponent()  // FileTreeDemo/
+      .deletingLastPathComponent()  // Sources/
+      .deletingLastPathComponent()  // Example/
+      .appending(path: "SampleRailsApp")
+    print("[demo] Root URL: \(url.path())")
+    print("[demo] Exists: \(FileManager.default.fileExists(atPath: url.path()))")
+    return url
+  }()
 
   // Swift package executables don't get a Dock icon or menu bar by default.
   // This forces the app to behave like a regular macOS app.
