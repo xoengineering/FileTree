@@ -67,7 +67,7 @@ struct FileTreeContextMenu: View {
     // macOS-only: Finder and file paths don't exist on iPadOS.
     #if os(macOS)
       if menuConfiguration.revealInFinder {
-        Button("Reveal in Finder") {
+        Button("Show in Finder") {
           NSWorkspace.shared.activateFileViewerSelecting([node.url])
         }
       }
