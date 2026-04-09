@@ -69,6 +69,7 @@ struct FileTreeDisclosureNode: View {
   let store: FileTreeStore
   let config: FileTreeConfiguration
   var initiallyExpanded: Bool = false
+  @State private var isRenaming = false
 
   init(
     node: FileTreeNode,
@@ -105,7 +106,11 @@ struct FileTreeDisclosureNode: View {
       isSelected: store.selectedNode === node,
       isFocused: store.isFocused(node),
       isOpen: store.isOpen(node),
-      isModified: store.isModified(node)
+      isModified: store.isModified(node),
+      isRenaming: $isRenaming,
+      onRename: { newName in
+        Task { try? await store.renameNode(node, to: newName) }
+      }
     )
     .contentShape(Rectangle())
     .onAppear {
@@ -124,7 +129,8 @@ struct FileTreeDisclosureNode: View {
       FileTreeContextMenu(
         node: node,
         store: store,
-        menuConfiguration: config.contextMenu
+        menuConfiguration: config.contextMenu,
+        onRenameRequest: { isRenaming = true }
       )
     }
   }

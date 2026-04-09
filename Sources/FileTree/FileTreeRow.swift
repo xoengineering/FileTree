@@ -6,12 +6,38 @@ struct FileTreeRow: View {
   var isFocused: Bool = false
   var isOpen: Bool = false
   var isModified: Bool = false
+  @Binding var isRenaming: Bool
+  var onRename: (String) -> Void = { _ in }
+  @State private var editingName: String = ""
+  @FocusState private var renameFieldFocused: Bool
 
   var body: some View {
     HStack(spacing: 4) {
-      Label(node.name, systemImage: node.systemImage)
-        .fontWeight(isFocused ? .bold : .regular)
-        .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+      if isRenaming {
+        Image(systemName: node.systemImage)
+        TextField("Name", text: $editingName)
+          .textFieldStyle(.plain)
+          .focused($renameFieldFocused)
+          .onSubmit {
+            let trimmed = editingName.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty && trimmed != node.name {
+              onRename(trimmed)
+            }
+            isRenaming = false
+          }
+          .onKeyPress(.escape) {
+            isRenaming = false
+            return .handled
+          }
+          .onAppear {
+            editingName = node.name
+            renameFieldFocused = true
+          }
+      } else {
+        Label(node.name, systemImage: node.systemImage)
+          .fontWeight(isFocused ? .bold : .regular)
+          .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+      }
 
       if isModified {
         Circle()
