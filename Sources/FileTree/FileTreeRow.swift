@@ -13,30 +13,33 @@ struct FileTreeRow: View {
 
   var body: some View {
     HStack(spacing: 4) {
-      if isRenaming {
-        Image(systemName: node.systemImage)
-        TextField("Name", text: $editingName)
-          .textFieldStyle(.plain)
-          .focused($renameFieldFocused)
-          .onSubmit {
-            let trimmed = editingName.trimmingCharacters(in: .whitespaces)
-            if !trimmed.isEmpty && trimmed != node.name {
-              onRename(trimmed)
+      Label {
+        if isRenaming {
+          TextField("Name", text: $editingName)
+            .textFieldStyle(.plain)
+            .focused($renameFieldFocused)
+            .onSubmit {
+              let trimmed = editingName.trimmingCharacters(in: .whitespaces)
+              if !trimmed.isEmpty && trimmed != node.name {
+                onRename(trimmed)
+              }
+              isRenaming = false
             }
-            isRenaming = false
-          }
-          .onKeyPress(.escape) {
-            isRenaming = false
-            return .handled
-          }
-          .onAppear {
-            editingName = node.name
-            renameFieldFocused = true
-          }
-      } else {
-        Label(node.name, systemImage: node.systemImage)
-          .fontWeight(isFocused ? .bold : .regular)
-          .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .onKeyPress(.escape) {
+              isRenaming = false
+              return .handled
+            }
+            .onAppear {
+              editingName = node.name
+              renameFieldFocused = true
+            }
+        } else {
+          Text(node.name)
+            .fontWeight(isFocused ? .bold : .regular)
+            .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+        }
+      } icon: {
+        Image(systemName: node.systemImage)
       }
 
       if isModified {
