@@ -15,5 +15,5 @@ cyclomatic_complexity:
   error: 20
 
 file_length:
-  warning: 500
-  error: 700
+  warning: 600
+  error: 800

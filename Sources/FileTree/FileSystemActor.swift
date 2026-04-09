@@ -32,7 +32,10 @@ actor FileSystemActor {
   }
 
   func createFile(at url: URL) throws {
-    FileManager.default.createFile(atPath: url.path(), contents: nil)
+    let success = FileManager.default.createFile(atPath: url.path(), contents: nil)
+    if !success {
+      throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path()])
+    }
   }
 
   func createDirectory(at url: URL) throws {

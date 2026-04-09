@@ -279,6 +279,30 @@ struct FileTreeStoreTests {
     try? FileManager.default.removeItem(at: tempDir)
   }
 
+  @Test func createsNewFileThenRenames() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    try await store.createFile(in: store.rootNode, name: "Untitled")
+    let node = store.rootNode.children!.first { $0.name == "Untitled" }!
+
+    // File exists on disk
+    #expect(FileManager.default.fileExists(atPath: tempDir.appending(path: "Untitled").path()))
+
+    // Rename it
+    try await store.renameNode(node, to: "hello.txt")
+
+    // Old name gone, new name exists
+    #expect(!FileManager.default.fileExists(atPath: tempDir.appending(path: "Untitled").path()))
+    #expect(FileManager.default.fileExists(atPath: tempDir.appending(path: "hello.txt").path()))
+    #expect(node.name == "hello.txt")
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
   // MARK: - Children diffing (node identity preservation)
 
   @Test func loadChildrenPreservesExistingNodes() async throws {
