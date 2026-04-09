@@ -68,10 +68,18 @@ struct FileTreeFilterField: View {
     TextField("Filter", text: $query)
       .textFieldStyle(.roundedBorder)
       .focused($isFocused)
-      .onSubmit { onSubmit() }
+      .focusable(false)
+      .onSubmit {
+        onSubmit()
+        isFocused = false
+      }
       .onKeyPress(.escape) {
         onCancel()
+        isFocused = false
         return .handled
+      }
+      .onTapGesture {
+        isFocused = true
       }
       .padding(.horizontal, 8)
       .padding(.vertical, 4)
