@@ -53,7 +53,7 @@ struct FileTreeContextMenu: View {
     }
 
     if menuConfiguration.trash {
-      Button("Trash", role: .destructive) {
+      Button("Move to Trash", role: .destructive) {
         Task {
           try? await store.trashNode(node)
         }
