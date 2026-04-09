@@ -128,9 +128,18 @@ struct FileTreeDisclosureNode: View {
         }
       }
     }
-    .onTapGesture {
-      store.select(node)
-      config.callbacks.onFileSelect?(node.url)
+    .onTapGesture(count: 2) {
+      config.callbacks.onFileOpen?(node.url)
+    }
+    .onTapGesture(count: 1) {
+      if store.selectedNode === node {
+        if config.clickBehavior.selectedLabelClick == .rename {
+          isRenaming = true
+        }
+      } else {
+        store.select(node)
+        config.callbacks.onFileSelect?(node.url)
+      }
     }
     .contextMenu {
       FileTreeContextMenu(
