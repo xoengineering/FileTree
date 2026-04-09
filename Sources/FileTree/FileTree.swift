@@ -95,6 +95,13 @@ struct FileTreeDisclosureNode: View {
       } label: {
         rowContent
       }
+      .onChange(of: node.isExpanded) { _, expanded in
+        if expanded {
+          store.startWatching(node)
+        } else {
+          store.stopWatching(node)
+        }
+      }
     } else {
       rowContent
     }

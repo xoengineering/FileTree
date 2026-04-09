@@ -30,11 +30,32 @@ public final class FileTreeStore {
 
     do {
       let entries = try await fileSystemActor.contentsOfDirectory(at: node.url)
-      let nodes =
-        entries
-        .filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
-        .map { FileTreeNode(url: $0.url, isFolder: $0.isFolder, isSymlink: $0.isSymlink) }
-      node.children = sortedFoldersFirst(nodes)
+      let freshEntries =
+        entries.filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
+
+      // Diff against existing children to preserve node identity and SwiftUI state.
+      let existingChildren = node.children ?? []
+      print("[loadChildren] \(node.name)/ — \(existingChildren.count) existing, \(freshEntries.count) on disk")
+      let existingByURL = Dictionary(
+        uniqueKeysWithValues: existingChildren.map { ($0.url, $0) }
+      )
+      var merged: [FileTreeNode] = []
+      var reused = 0
+      var created = 0
+      for entry in freshEntries {
+        if let existing = existingByURL[entry.url] {
+          merged.append(existing)
+          reused += 1
+        } else {
+          merged.append(
+            FileTreeNode(url: entry.url, isFolder: entry.isFolder, isSymlink: entry.isSymlink)
+          )
+          created += 1
+        }
+      }
+      print("[loadChildren] \(node.name)/ — reused: \(reused), created: \(created)")
+
+      node.children = sortedFoldersFirst(merged)
     } catch {
       node.children = []
     }
@@ -75,7 +96,6 @@ public final class FileTreeStore {
 
       for folder in currentLevel {
         await loadChildren(of: folder)
-        startWatching(folder)
         foldersLoaded += 1
 
         let childCount = folder.children?.count ?? 0
