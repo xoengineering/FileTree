@@ -366,25 +366,25 @@ Override any default when you need to:
 
 ```swift
 FileTree(root: projectURL)
-    .clickBehavior(selectedLabelClick: .noop)  // disable rename-on-click
+    .clickBehavior(selectedLabelClick: .noop)
     .sort(by: myComparator)
     .ignorePatterns([".env", "node_modules/"])
     .diminishedPatterns([".keep", ".gitkeep"])
     .hiddenVisibility(.diminished)
     .selection(.multiple)
-    .filter(.enabled)                               // default; .disabled to hide
-    .filterMatch(target: .both, heuristic: .fuzzy)  // defaults
-    .openFiles(openTabURLs)                         // files open in tabs
-    .focusedFile(activeTabURL)                      // currently active tab
-    .modifiedFiles(unsavedURLs)                     // unsaved changes
-    .sourceControl(.auto) {                         // source control detection
+    .filter(.enabled)
+    .filterMatch(target: .both, heuristic: .fuzzy)
+    .openFiles(openTabURLs)
+    .focusedFile(activeTabURL)
+    .modifiedFiles(unsavedURLs)
+    .sourceControl(.auto) {
         Style()
-            .badges(.letters)        // default when enabled
-            .badgeColors(.standard)  // opt-in badge tinting
-            .labelColors(.standard)  // opt-in filename tinting
+            .badges(.letters)
+            .badgeColors(.standard)
+            .labelColors(.standard)
     }
     .rowContent { item in
-        // completely custom row view
+        ...
     }
     .onFileSelect { url in }
     .onFileOpen { url in }
@@ -392,7 +392,7 @@ FileTree(root: projectURL)
     .onFileRename { url, newName in }
     .onFileMove { source, destination in }
     .contextMenu { item in
-        // additional context menu items (appended to defaults)
+        ...
     }
 ```
 
