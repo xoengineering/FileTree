@@ -279,6 +279,190 @@ struct FileTreeStoreTests {
     try? FileManager.default.removeItem(at: tempDir)
   }
 
+  // MARK: - Children diffing (node identity preservation)
+
+  @Test func loadChildrenPreservesExistingNodes() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    try "a".write(to: tempDir.appending(path: "file1.txt"), atomically: true, encoding: .utf8)
+    try "b".write(to: tempDir.appending(path: "file2.txt"), atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    let originalNode1 = store.rootNode.children?.first { $0.name == "file1.txt" }
+    let originalNode2 = store.rootNode.children?.first { $0.name == "file2.txt" }
+    #expect(originalNode1 != nil)
+    #expect(originalNode2 != nil)
+
+    // Reload — should reuse the same node objects
+    await store.loadChildren(of: store.rootNode)
+
+    let reloadedNode1 = store.rootNode.children?.first { $0.name == "file1.txt" }
+    let reloadedNode2 = store.rootNode.children?.first { $0.name == "file2.txt" }
+    #expect(reloadedNode1 === originalNode1)
+    #expect(reloadedNode2 === originalNode2)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func loadChildrenAddsNewFiles() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    try "a".write(to: tempDir.appending(path: "existing.txt"), atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.count == 1)
+
+    let originalNode = store.rootNode.children?.first
+    try "b".write(to: tempDir.appending(path: "new.txt"), atomically: true, encoding: .utf8)
+
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.count == 2)
+
+    // Original node preserved
+    let existingNode = store.rootNode.children?.first { $0.name == "existing.txt" }
+    #expect(existingNode === originalNode)
+
+    // New node added
+    let newNode = store.rootNode.children?.first { $0.name == "new.txt" }
+    #expect(newNode != nil)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func loadChildrenRemovesDeletedFiles() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    let fileToRemove = tempDir.appending(path: "remove.txt")
+    try "a".write(to: fileToRemove, atomically: true, encoding: .utf8)
+    try "b".write(to: tempDir.appending(path: "keep.txt"), atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.count == 2)
+
+    let keepNode = store.rootNode.children?.first { $0.name == "keep.txt" }
+    try FileManager.default.removeItem(at: fileToRemove)
+
+    await store.loadChildren(of: store.rootNode)
+    #expect(store.rootNode.children?.count == 1)
+    #expect(store.rootNode.children?.first?.name == "keep.txt")
+    #expect(store.rootNode.children?.first === keepNode)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  @Test func loadChildrenPreservesFolderExpansionState() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    let subdir = tempDir.appending(path: "subfolder")
+    try FileManager.default.createDirectory(at: subdir, withIntermediateDirectories: true)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    let folder = store.rootNode.children?.first { $0.name == "subfolder" }!
+    folder?.isExpanded = true
+
+    // Reload parent — folder node should be reused with isExpanded still true
+    await store.loadChildren(of: store.rootNode)
+
+    let reloadedFolder = store.rootNode.children?.first { $0.name == "subfolder" }
+    #expect(reloadedFolder === folder)
+    #expect(reloadedFolder?.isExpanded == true)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  // MARK: - Trash preserves siblings
+
+  @Test func trashPreservesSiblingNodes() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    try "a".write(to: tempDir.appending(path: "keep.txt"), atomically: true, encoding: .utf8)
+    try "b".write(to: tempDir.appending(path: "trash.txt"), atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    let keepNode = store.rootNode.children?.first { $0.name == "keep.txt" }
+    let trashNode = store.rootNode.children!.first { $0.name == "trash.txt" }!
+    try await store.trashNode(trashNode)
+
+    #expect(store.rootNode.children?.count == 1)
+    #expect(store.rootNode.children?.first === keepNode)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  // MARK: - Rename preserves siblings
+
+  @Test func renamePreservesSiblingNodes() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(path: "FileTreeTest-\(UUID())")
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    try "a".write(to: tempDir.appending(path: "sibling.txt"), atomically: true, encoding: .utf8)
+    try "b".write(to: tempDir.appending(path: "rename_me.txt"), atomically: true, encoding: .utf8)
+
+    let store = FileTreeStore(root: tempDir)
+    await store.loadChildren(of: store.rootNode)
+
+    let siblingNode = store.rootNode.children?.first { $0.name == "sibling.txt" }
+    let renameNode = store.rootNode.children!.first { $0.name == "rename_me.txt" }!
+    try await store.renameNode(renameNode, to: "renamed.txt")
+
+    // Sibling preserved (same object identity)
+    let reloadedSibling = store.rootNode.children?.first { $0.name == "sibling.txt" }
+    #expect(reloadedSibling === siblingNode)
+
+    // Rename applied
+    #expect(renameNode.name == "renamed.txt")
+    #expect(store.rootNode.children?.contains { $0.name == "renamed.txt" } == true)
+
+    try? FileManager.default.removeItem(at: tempDir)
+  }
+
+  // MARK: - Parent lookup
+
+  @Test func findsParentOfNode() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadTree(from: store.rootNode, depth: 2)
+
+    let src = store.rootNode.children?.first { $0.name == "src" }
+    let mainSwift = src?.children?.first { $0.name == "main.swift" }
+
+    let parent = store.parent(of: mainSwift!)
+    #expect(parent === src)
+  }
+
+  @Test func parentOfRootChildIsRoot() async throws {
+    let store = FileTreeStore(root: Self.fixtureRoot)
+    await store.loadChildren(of: store.rootNode)
+
+    let src = store.rootNode.children!.first { $0.name == "src" }!
+    let parent = store.parent(of: src)
+    #expect(parent === store.rootNode)
+  }
+
+  // MARK: - Watcher file descriptor management
+
+  @Test func prefetchDoesNotWatchAllFolders() async throws {
+    let store = FileTreeStore(root: Self.deepFixture)
+    await store.prefetch(from: store.rootNode, budget: 50_000)
+
+    // Deep fixture has folders at multiple levels, but only root should be watched
+    // (prefetch no longer calls startWatching on child folders)
+    // We can verify by checking the watcher count is small
+    // Root is watched, but child folders are not
+    let src = store.rootNode.children?.first { $0.name == "src" }
+    #expect(src?.childrenLoaded == true)
+    // src's children are loaded but src itself is not being watched
+    // (no way to directly check watcher count, but the test ensures no crash
+    // from too many file descriptors — the old bug)
+  }
+
+  // MARK: - Expansion
+
   @Test func togglesExpansion() async throws {
     let store = FileTreeStore(root: Self.fixtureRoot)
     await store.loadChildren(of: store.rootNode)

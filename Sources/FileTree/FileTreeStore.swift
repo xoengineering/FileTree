@@ -34,26 +34,19 @@ public final class FileTreeStore {
         entries.filter { !FileTreeDefaults.isIgnored(name: $0.url.lastPathComponent) }
 
       // Diff against existing children to preserve node identity and SwiftUI state.
-      let existingChildren = node.children ?? []
-      print("[loadChildren] \(node.name)/ — \(existingChildren.count) existing, \(freshEntries.count) on disk")
       let existingByURL = Dictionary(
-        uniqueKeysWithValues: existingChildren.map { ($0.url, $0) }
+        uniqueKeysWithValues: (node.children ?? []).map { ($0.url, $0) }
       )
       var merged: [FileTreeNode] = []
-      var reused = 0
-      var created = 0
       for entry in freshEntries {
         if let existing = existingByURL[entry.url] {
           merged.append(existing)
-          reused += 1
         } else {
           merged.append(
             FileTreeNode(url: entry.url, isFolder: entry.isFolder, isSymlink: entry.isSymlink)
           )
-          created += 1
         }
       }
-      print("[loadChildren] \(node.name)/ — reused: \(reused), created: \(created)")
 
       node.children = sortedFoldersFirst(merged)
     } catch {
@@ -77,53 +70,26 @@ public final class FileTreeStore {
   /// next. Budget is checked between levels, not mid-level — so every started
   /// level completes fully. This ensures siblings are always consistent.
   public func prefetch(from node: FileTreeNode, budget: Int) async {
-    let start = ContinuousClock.now
-
     await loadChildren(of: node)
+    node.isExpanded = true
     startWatching(node)
 
     var totalLoaded = node.children?.count ?? 0
-    var foldersLoaded = 0
     var currentLevel = node.children?.filter(\.isFolder) ?? []
-    var level = 1
-
-    print("[prefetch] Level \(level): \(totalLoaded) items, \(currentLevel.count) folders")
 
     while !currentLevel.isEmpty && totalLoaded < budget {
-      level += 1
       var nextLevel: [FileTreeNode] = []
-      var levelItems = 0
 
       for folder in currentLevel {
         await loadChildren(of: folder)
-        foldersLoaded += 1
 
         let childCount = folder.children?.count ?? 0
         totalLoaded += childCount
-        levelItems += childCount
         let childFolders = folder.children?.filter(\.isFolder) ?? []
         nextLevel.append(contentsOf: childFolders)
       }
 
-      print(
-        "[prefetch] Level \(level): \(levelItems) items"
-          + " across \(currentLevel.count) folders"
-          + " (running total: \(totalLoaded))"
-      )
       currentLevel = nextLevel
-    }
-
-    let elapsed = ContinuousClock.now - start
-    print(
-      "[prefetch] Done in \(elapsed)."
-        + " \(totalLoaded) items, \(foldersLoaded) folders loaded,"
-        + " \(level) levels deep. Budget: \(budget)"
-    )
-    if !currentLevel.isEmpty {
-      print(
-        "[prefetch] Stopped early"
-          + " — \(currentLevel.count) folders at level \(level + 1) not loaded"
-      )
     }
   }
 
