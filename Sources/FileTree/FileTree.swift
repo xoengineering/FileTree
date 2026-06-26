@@ -37,6 +37,14 @@ public struct FileTree: View {
             initiallyExpanded: true
           )
         }
+        .focusable()
+        .onKeyPress(.return) {
+          guard store.renamingNode == nil else { return .ignored }
+          guard let selected = store.selectedNode else { return .ignored }
+          guard config.clickBehavior.enterKey == .rename else { return .ignored }
+          store.renamingNode = selected
+          return .handled
+        }
       } else {
         ProgressView()
           .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -69,7 +77,6 @@ struct FileTreeDisclosureNode: View {
   let store: FileTreeStore
   let config: FileTreeConfiguration
   var initiallyExpanded: Bool = false
-  @State private var isRenaming = false
 
   init(
     node: FileTreeNode,
@@ -84,6 +91,15 @@ struct FileTreeDisclosureNode: View {
     if initiallyExpanded {
       node.isExpanded = true
     }
+  }
+
+  private var isRenaming: Binding<Bool> {
+    Binding(
+      get: { store.renamingNode === node },
+      set: { newValue in
+        store.renamingNode = newValue ? node : nil
+      }
+    )
   }
 
   var body: some View {
@@ -114,7 +130,7 @@ struct FileTreeDisclosureNode: View {
       isFocused: store.isFocused(node),
       isOpen: store.isOpen(node),
       isModified: store.isModified(node),
-      isRenaming: $isRenaming,
+      isRenaming: isRenaming,
       onRename: { newName in
         Task { try? await store.renameNode(node, to: newName) }
       }
@@ -134,7 +150,7 @@ struct FileTreeDisclosureNode: View {
     .onTapGesture(count: 1) {
       if store.selectedNode === node {
         if config.clickBehavior.selectedLabelClick == .rename {
-          isRenaming = true
+          isRenaming.wrappedValue = true
         }
       } else {
         store.select(node)
@@ -146,7 +162,7 @@ struct FileTreeDisclosureNode: View {
         node: node,
         store: store,
         menuConfiguration: config.contextMenu,
-        onRenameRequest: { isRenaming = true }
+        onRenameRequest: { store.renamingNode = node }
       )
     }
   }

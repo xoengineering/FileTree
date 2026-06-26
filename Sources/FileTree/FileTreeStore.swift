@@ -6,6 +6,7 @@ import Observation
 public final class FileTreeStore {
   public let rootNode: FileTreeNode
   public var selectedNode: FileTreeNode?
+  public var renamingNode: FileTreeNode?
   public var interactionMode: InteractionMode = .normal
   public var filterQuery: String = ""
   public var filterHeuristic: FilterHeuristic = .fuzzy
